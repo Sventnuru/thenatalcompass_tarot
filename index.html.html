@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Tarot Trainer — a trainer, not an oracle</title>
+<meta name="theme-color" content="#f6efdf">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='24' font-size='24'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3ecdb;--bg2:#fbf5e8;--card:#fffdf6;--tint:#f6efdf;
+  --ink:#1b2138;--soft:#4a5474;--faint:#7c86a4;
+  --indigo:#2b3a67;--violet:#5b4a9e;--magenta:#b0568c;
+  --gold:#a9761f;--gold2:#c8952f;--line:#d9d2c0;--line2:#e6e1d4;
+  --green:#2e7d5b;--amber:#b07a1e;--red:#b04a4a;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Outfit',-apple-system,'Segoe UI',Roboto,sans-serif;
+  --shadow:0 10px 30px rgba(27,33,56,.10);
+}
+[data-theme="dark"]{
+  --bg:#080b20;--bg2:#0c1030;--card:#12173a;--tint:#161d4a;
+  --ink:#ece9fb;--soft:#a9a6c9;--faint:#7d7aa3;
+  --indigo:#9d8ff0;--violet:#8b7cf7;--magenta:#ef6fb7;
+  --gold:#e9b949;--gold2:#f6d488;--line:#2a3163;--line2:#3a4284;
+  --green:#3ddc97;--amber:#f5b942;--red:#ff6b7a;
+  --shadow:0 14px 40px rgba(2,3,12,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;min-height:100vh;transition:background .4s,color .4s}
+::selection{background:rgba(200,149,47,.35)}
+*{scrollbar-width:thin;scrollbar-color:var(--gold2) var(--bg2)}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--bg2)}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gold2),var(--indigo));border-radius:8px;border:2px solid var(--bg2)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(42% 34% at 12% 6%,rgba(200,149,47,.14),transparent 70%),
+  radial-gradient(38% 30% at 92% 14%,rgba(91,74,158,.12),transparent 70%),
+  radial-gradient(40% 32% at 78% 96%,rgba(176,86,140,.08),transparent 70%)}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-theme="dark"] body::after{mix-blend-mode:overlay}
+header,nav,main,.overlay,#toast{position:relative;z-index:1}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:650;line-height:1.15}
+h2{font-size:26px;margin:26px 0 12px}
+h3{font-size:19px}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--soft)} .faint{color:var(--faint)} .small{font-size:13px}
+#topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+#topbar .wrap{display:flex;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}
+.logo{font-family:var(--serif);font-weight:650;font-size:19px;color:var(--ink);white-space:nowrap}
+.logo .st{color:var(--gold)}
+.logo small{display:block;font-family:var(--sans);font-weight:600;font-size:10px;letter-spacing:.2em;color:var(--faint)}
+.top-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.streakchip{font-size:12.5px;font-weight:700;color:var(--gold);border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.iconbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--gold);font-size:16px;cursor:pointer;transition:.2s}
+.iconbtn:hover{border-color:var(--gold2);transform:translateY(-1px)}
+#tabs{position:sticky;top:63px;z-index:39;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+#tabs .wrap{display:flex;gap:6px;padding-top:8px;padding-bottom:8px;overflow-x:auto;scrollbar-width:none}
+#tabs .wrap::-webkit-scrollbar{display:none}
+.tabbtn{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--soft);background:none;border:1px solid transparent;border-radius:11px;padding:8px 15px;cursor:pointer;white-space:nowrap;transition:.2s}
+.tabbtn:hover{color:var(--ink);background:var(--card)}
+.tabbtn.active{color:var(--gold);background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+main{padding:22px 0 90px}
+section.tab{display:none;animation:fadein .35s ease}
+section.tab.on{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel.soft{background:var(--tint);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:640px){.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+.btn{font-family:var(--sans);font-weight:700;font-size:14px;border-radius:12px;padding:11px 18px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:.2s}
+.btn:hover{transform:translateY(-1px);border-color:var(--gold2)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.gold{background:linear-gradient(120deg,var(--gold2),var(--gold));color:#fff;border-color:var(--gold);box-shadow:0 6px 18px rgba(169,118,31,.28)}
+[data-theme="dark"] .btn.gold{color:#241a05}
+.btn.gold:hover{box-shadow:0 10px 24px rgba(169,118,31,.4)}
+.btn.ghost{background:transparent}
+.btn.red{color:var(--red);border-color:var(--red)}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:9px}
+.btn.block{width:100%}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:11px 13px;font-family:var(--sans);font-size:15px;transition:.2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold2);box-shadow:0 0 0 3px rgba(200,149,47,.18)}
+textarea{resize:vertical;min-height:74px}
+label.lbl{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:12px 0 6px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);cursor:pointer;font-size:14px;transition:.2s}
+.check:hover{border-color:var(--gold2)}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--gold)}
+.check.on{border-color:var(--gold2);background:color-mix(in srgb,var(--gold2) 10%,var(--bg2))}
+/* tarot card — full image, caption-only crop while blind */
+.tcard{width:min(262px,66vw);margin:14px auto;perspective:1200px}
+.tcard-inner{position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.1,.2,1)}
+.tcard.flipped .tcard-inner{transform:rotateY(180deg)}
+.tface{backface-visibility:hidden;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--bg2)}
+.tface.tback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:44px;background:linear-gradient(160deg,var(--indigo),var(--violet))}
+[data-theme="dark"] .tface.tback{background:linear-gradient(160deg,#1a2150,#2a1f5e)}
+.tface.tback::before{content:'';position:absolute;inset:10px;border:1.5px solid rgba(246,212,136,.5);border-radius:10px}
+.tface.tfront{position:relative;transform:rotateY(180deg)}
+.tfront svg{width:100%;display:block}
+.deckwrap{overflow:hidden;background:var(--bg2);transition:height .45s ease}
+.deckwrap img{width:100%;display:block}
+.deckwrap.blind img{clip-path:inset(0 0 9% 0)}
+.cardcap{text-align:center;min-height:24px;margin:6px 0 2px}
+.cardcap .nm{font-family:var(--serif);font-weight:650;font-size:21px}
+.guideline{margin:12px 0;padding:14px 16px;border-left:3px solid var(--gold2);background:var(--tint);border-radius:0 12px 12px 0;font-family:var(--serif);font-size:17.5px;font-style:italic;animation:fadein .5s ease}
+.wordrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.wordrow input{text-align:center;font-weight:600}
+.ovrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.ovbtn{border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:10px 4px;cursor:pointer;text-align:center;transition:.2s;font-family:var(--sans)}
+.ovbtn b{display:block;font-family:var(--serif);font-size:22px;color:var(--soft)}
+.ovbtn span{font-size:10.5px;color:var(--faint)}
+.ovbtn.sel{border-color:var(--gold);background:color-mix(in srgb,var(--gold2) 14%,var(--bg2));box-shadow:0 0 0 1px var(--gold)}
+.ovbtn.sel b{color:var(--gold)}
+.poschip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--violet);border:1px solid var(--line);background:var(--tint);padding:5px 12px;border-radius:999px;margin:2px 4px 2px 0}
+.stepnote{text-align:center;font-size:13px;color:var(--faint);margin:4px 0}
+.hintline{font-size:12px;color:var(--faint);margin-top:5px}
+/* coach & stepper */
+.stepper{display:flex;align-items:center;flex-wrap:wrap;gap:2px;margin:0 0 12px}
+.stp{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--faint)}
+.stp i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;background:var(--bg2);flex:none}
+.stp.done{color:var(--green)} .stp.done i{border-color:var(--green)}
+.stp.now{color:var(--gold)} .stp.now i{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold2) 22%,transparent)}
+.stp+.stp::before{content:'';width:12px;height:1.5px;background:var(--line);margin:0 5px;flex:none}
+.coach{border:1px solid var(--line);border-left:3px solid var(--gold2);background:var(--tint);border-radius:0 12px 12px 0;padding:11px 14px;font-size:13.5px;color:var(--soft);margin:10px 0}
+.coach b{color:var(--ink)}
+.coach .ck{font-weight:700;color:var(--gold);letter-spacing:.1em;font-size:10.5px;text-transform:uppercase;display:block;margin-bottom:3px}
+/* your-now panel */
+.nowcard{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.nowcard .crest{width:54px;height:54px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:25px;color:var(--gold);background:var(--tint);flex:none}
+.nowcard .nk b{font-family:var(--serif);font-size:17px}
+.nowcard .nk p{font-size:12px;color:var(--faint)}
+.nowcard .nums{display:flex;gap:16px;text-align:center}
+.nowcard .nums b{display:block;font-family:var(--serif);font-size:22px;color:var(--gold)}
+.nowcard .nums span{font-size:10.5px;color:var(--faint)}
+.trend.up{color:var(--green)} .trend.down{color:var(--red)} .trend.flat{color:var(--faint)}
+.nowgoal{margin-top:10px;font-size:13px;color:var(--soft);border-top:1px dashed var(--line);padding-top:9px}
+.nowgoal b{color:var(--ink)}
+@media(max-width:640px){.nowcard{grid-template-columns:auto 1fr}.nowcard .nums{grid-column:1/-1;justify-content:space-around}}
+/* recap / journal minis */
+.recap{display:grid;gap:10px;margin:12px 0}
+.recap .rc{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2)}
+.recap .mini{width:56px;flex:none;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.recap .mini svg,.recap .mini img{width:100%;display:block}
+.recap .rw{font-size:13px}
+.recap .rw b{font-family:var(--serif)}
+.jcards{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.jcards .mini{width:62px;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.jcards .mini svg,.jcards .mini img{width:100%;display:block}
+/* tasks & modes */
+.task{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);margin-bottom:10px;box-shadow:var(--shadow)}
+.task .tm{flex:1}
+.task .tm b{font-size:15px}
+.task .tm p{font-size:12.5px;color:var(--soft)}
+.task .mins{font-size:11px;font-weight:700;color:var(--faint);white-space:nowrap}
+.task.done{opacity:.75;border-color:var(--green)}
+.task.done .mins{color:var(--green)}
+.modegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.modebtn{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;cursor:pointer;text-align:left;transition:.2s;font-family:var(--sans);color:var(--ink)}
+.modebtn:hover:not(:disabled){border-color:var(--gold2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.modebtn:disabled{opacity:.5;cursor:not-allowed}
+.modebtn b{display:block;font-family:var(--serif);font-size:16px;margin-bottom:3px}
+.modebtn span{font-size:11.5px;color:var(--faint)}
+.modebtn .lock{color:var(--gold)}
+/* progress */
+.metric{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;text-align:center}
+.metric b{display:block;font-family:var(--serif);font-size:28px;color:var(--gold)}
+.metric span{font-size:11.5px;color:var(--faint)}
+.rankrow{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:9px;background:var(--card)}
+.rankrow .crest{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--faint);background:var(--bg2)}
+.rankrow.got .crest{border-color:var(--gold);color:var(--gold);background:linear-gradient(140deg,color-mix(in srgb,var(--gold2) 18%,var(--bg2)),var(--bg2))}
+.rankrow.now{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2)}
+.rankrow .ri{flex:1}
+.rankrow .ri b{font-family:var(--serif);font-size:16px}
+.rankrow .ri p{font-size:12px;color:var(--faint)}
+.bar{height:8px;border-radius:6px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--magenta));transition:width .6s ease}
+.achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ach{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--card);text-align:center;transition:.2s}
+.ach .ic{font-size:26px;color:var(--faint)}
+.ach b{display:block;font-size:13px;margin:6px 0 3px}
+.ach p{font-size:11px;color:var(--faint)}
+.ach.got{border-color:var(--gold2)}
+.ach.got .ic{color:var(--gold)}
+.ach .dt{font-size:10px;color:var(--gold);margin-top:5px}
+/* journal */
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+details.read{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:9px;overflow:hidden}
+details.read summary{list-style:none;cursor:pointer;padding:13px 15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.read summary::-webkit-details-marker{display:none}
+details.read summary .dt{font-weight:700;font-size:13.5px}
+details.read .body{padding:0 15px 15px;border-top:1px solid var(--line2)}
+.badge{font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.badge.storm{color:var(--red);border-color:var(--red)}
+.badge.ov{color:var(--gold);border-color:var(--gold2)}
+.badge.cl{color:var(--violet);border-color:var(--violet)}
+.badge.ok{color:var(--green);border-color:var(--green)}
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(10,12,30,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;padding:26px;box-shadow:0 30px 80px rgba(2,3,12,.5);animation:fadein .3s ease}
+.modal h2{margin-top:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:99;background:var(--card);border:1px solid var(--gold2);color:var(--ink);font-size:13.5px;font-weight:600;padding:12px 20px;border-radius:13px;opacity:0;pointer-events:none;transition:.3s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.obstep{display:none;text-align:center;padding:10px 4px}
+.obstep.on{display:block;animation:fadein .4s ease}
+.obstep .big{font-size:44px;color:var(--gold);margin-bottom:10px}
+.obstep h2{font-size:25px;margin-bottom:10px}
+.obstep p{color:var(--soft);font-size:15px;max-width:400px;margin:0 auto 18px}
+.obdots{display:flex;gap:7px;justify-content:center;margin:16px 0}
+.obdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.obdots i.on{background:var(--gold)}
+.goalbtn{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:14px 16px;margin-bottom:9px;cursor:pointer;font-family:var(--sans);color:var(--ink);transition:.2s}
+.goalbtn:hover{border-color:var(--gold2);transform:translateY(-1px)}
+.goalbtn b{font-family:var(--serif);font-size:16px;display:block}
+.goalbtn span{font-size:12.5px;color:var(--faint)}
+#shareCanvas{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:9px;max-height:52vh;overflow-y:auto;padding:4px}
+.gcard{border:1px solid var(--line);border-radius:9px;overflow:hidden;cursor:pointer;background:var(--bg2);transition:.15s;padding:0}
+.gcard:hover{border-color:var(--gold);transform:translateY(-2px)}
+.gcard .gv svg,.gcard .gv img{width:100%;display:block}
+.gcard .gn{font-size:10px;text-align:center;padding:3px 2px;color:var(--soft)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--faint);font-size:13px}
+.timer.hit{color:var(--gold)}
+.banner{border:1px solid var(--gold2);background:color-mix(in srgb,var(--gold2) 10%,var(--card));border-radius:14px;padding:13px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner .bt{flex:1;font-size:14px}
+.spark{width:100%;height:70px;display:block}
+.quote{font-family:var(--serif);font-style:italic;color:var(--magenta);font-size:16px}
+footer.appfoot{text-align:center;color:var(--faint);font-size:12px;padding:26px 18px 40px;border-top:1px solid var(--line);margin-top:30px}
+footer.appfoot a{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:640px){
+  #tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:none;padding-bottom:env(safe-area-inset-bottom)}
+  #tabs .wrap{justify-content:space-around}
+  .tabbtn{flex:1;text-align:center;padding:10px 6px;font-size:12.5px}
+  main{padding-bottom:110px}
+  .logo small{display:none}
+}
+</style>
+</head>
+<body>
+<header id="topbar"><div class="wrap">
+  <div class="logo"><span class="st">✦</span> Pocket Tarot <small>TRAINER · NOT AN ORACLE</small></div>
+  <div class="top-right">
+    <span class="streakchip" id="streakChip">⌛ 0 days</span>
+    <button class="iconbtn" id="themeBtn" aria-label="Toggle theme">☾</button>
+  </div>
+</div></header>
+<nav id="tabs"><div class="wrap">
+  <button class="tabbtn active" data-tab="train">Practice</button>
+  <button class="tabbtn" data-tab="journal">Journal</button>
+  <button class="tabbtn" data-tab="progress">Progress</button>
+  <button class="tabbtn" data-tab="settings">Settings</button>
+</div></nav>
+
+<main class="wrap">
+  <section class="tab on" id="tab-train">
+    <div id="nowArea"></div>
+    <div id="delayBanner"></div>
+    <div id="todayTasks"></div>
+    <div id="modeArea"></div>
+    <div id="loopHelp"></div>
+    <div id="flow"></div>
+  </section>
+  <section class="tab" id="tab-journal">
+    <h2>Reading journal</h2>
+    <div class="filters" id="jFilters"></div>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn sm" data-act="export-json">Export JSON</button>
+      <button class="btn sm" data-act="export-csv">Export CSV</button>
+      <span class="small faint" id="jCount"></span>
+    </div>
+    <div id="jList"></div>
+  </section>
+  <section class="tab" id="tab-progress">
+    <div id="coachNext"></div>
+    <h2>Progress</h2>
+    <div id="metrics"></div>
+    <div class="panel" id="weekly"></div>
+    <h2>Ranks</h2>
+    <div id="ranks"></div>
+    <h2>Delayed check</h2>
+    <div id="delayList"></div>
+    <h2>Achievements</h2>
+    <div class="achgrid" id="achGrid"></div>
+    <h2>Share</h2>
+    <div class="row">
+      <button class="btn" data-act="share-rank">Rank card</button>
+      <button class="btn" data-act="share-week">Weekly report</button>
+      <button class="btn" data-act="share-ach">Achievement</button>
+      <button class="btn" data-act="share-cross">My Cross</button>
+    </div>
+  </section>
+  <section class="tab" id="tab-settings">
+    <h2>Settings</h2>
+    <div class="panel">
+      <label class="lbl">Theme</label>
+      <select id="setTheme"><option value="light">Paper (light)</option><option value="dark">Night (dark)</option><option value="auto">Match system</option></select>
+      <label class="lbl">Practice goal</label>
+      <select id="setGoal"><option value="self">Read for myself</option><option value="intuition">Build intuition</option><option value="journal">Keep a journal</option></select>
+      <div style="height:12px"></div>
+      <label class="check"><input type="checkbox" id="setImages"><span>Load card images from your deck files (next to this file, or in <b>cards/</b>). Off = built-in vector cards.</span></label>
+      <div style="height:8px"></div>
+      <label class="check"><input type="checkbox" id="setTimer"><span>Soft timer: show elapsed time during practice. No countdowns, no alarms.</span></label>
+    </div>
+    <div class="panel">
+      <h3>Data</h3>
+      <p class="small muted" style="margin:6px 0 12px">Everything stays in this browser (key <code>pocket-tarot-trainer-v1</code>). No servers, no accounts.</p>
+      <div class="row">
+        <button class="btn" data-act="export-json">Export JSON</button>
+        <button class="btn" data-act="export-csv">Export CSV</button>
+        <button class="btn" data-act="import-json">Import JSON</button>
+        <button class="btn red" data-act="reset">Reset everything</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="panel soft">
+      <h3>README · how this works</h3>
+      <div class="small muted" style="margin-top:8px">
+        <p><b>The loop.</b> 1) Draw (or pick) a card. 2) Write three words from what you SEE — the name and the guide line stay hidden until you do. 3) Open the line. 4) Score overlap 0–3 honestly (synonyms count). 5) Save as is — no redraws. Multi-card modes add: name positions first, then one linking sentence + a 4-point checklist.</p>
+        <p style="margin-top:8px"><b>What counts as progress.</b> Your 7-day overlap average drifting upward (calibration), checklist scores rising, streak of practice days, ranks and achievements. A 0 overlap is data, not a mistake. A storm mark (upset/rushed) is a skill, and storm reads stay out of stats.</p>
+        <p style="margin-top:8px"><b>Your deck images.</b> Put files next to this HTML or in <code>cards/</code> (or <code>cards/cards/</code>): <code>major_00.jpg</code>, <code>cups_02.png</code>, <code>wands_14.webp</code> — underscore or hyphen, zero-padded. While blind, only the bottom caption strip is hidden; after the reveal you see the full card.</p>
+        <p style="margin-top:8px"><b>Export.</b> JSON = full state (import restores). CSV = readings table for Excel/Numbers.</p>
+        <p style="margin-top:8px"><b>Honest limits.</b> An interpretation trainer and reflection journal, not fortune-telling. Not medical, legal or financial advice. The app never interprets a card for you — it only shows the guide line.</p>
+        <p style="margin-top:8px">✦ Claire · <a href="https://thenatalcompass.etsy.com" target="_blank" rel="noopener" style="color:var(--gold)">thenatalcompass.etsy.com</a> · @TheNatalCompass</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="appfoot">Pocket Tarot Trainer · a trainer, not an oracle · for reflection, not prediction<br>✦ Claire · <a href="https://thenatalcompass.etsy.com" target="_blank" rel="noopener">@TheNatalCompass</a></footer>
+
+<div class="overlay" id="onboard"><div class="modal" id="obModal"></div></div>
+<div class="overlay" id="modal"><div class="modal" id="modalBody"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ============ utils ============ */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad2=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
+const isoOf=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
+const daysAgo=ts=>Math.floor((Date.now()-ts)/86400000);
+const fmtD=ts=>new Date(ts).toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'});
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const r1=n=>Math.round(n*10)/10;
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296;};}
+function randInt(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+function openModal(html){$('#modalBody').innerHTML=html;$('#modal').classList.add('open');paintMinis($('#modalBody'));}
+function closeModal(){$('#modal').classList.remove('open');}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+async function copyText(s){try{await navigator.clipboard.writeText(s);return true;}catch(e){const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}t.remove();return ok;}}
+
+/* ============ card data ============ */
+const RANKS_EN=['Ace','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Page','Knight','Queen','King'];
+const MAJ=[
+['The Fool','A new step, lightness, a leap without guarantees.'],
+['The Magician','Will, skill, everything you need is already at hand.'],
+['The High Priestess','A secret, intuition, knowledge without words.'],
+['The Empress','Care, growth, abundance and comfort.'],
+['The Emperor','Order, structure, solid ground.'],
+['The Hierophant','Tradition, a teacher, the rules of the game.'],
+['The Lovers','A choice, a union, values pulling together.'],
+['The Chariot','A surge, control, victory through discipline.'],
+['Strength','Gentle strength, patience, taming without force.'],
+['The Hermit','A pause, quiet, the answer inside yourself.'],
+['Wheel of Fortune','A turn, a cycle, a lucky moment.'],
+['Justice','Balance, honesty, cause and effect.'],
+['The Hanged Man','A pause, a different angle, a willing sacrifice.'],
+['Death','An ending, change, making room.'],
+['Temperance','Balance, blending, an unhurried pace.'],
+['The Devil','Attachment, temptation, a habit holding you.'],
+['The Tower','A collapse, sudden truth, clearing the ground.'],
+['The Star','Hope, healing, a quiet guiding light.'],
+['The Moon','Fog, fears, unclear waters and dreams.'],
+['The Sun','Clarity, joy, success in the open.'],
+['Judgement','A waking, a call, re-reading the past.'],
+['The World','Wholeness, completion, recognition.']];
+const SUITS={
+ cups:{en:'Cups',prefix:'c',lines:['A new feeling, an open heart, love beginning.','A meeting, mutual liking, an equal exchange.','Celebration, friends, joy shared.','Apathy, too much already, a chance unnoticed.','Loss, regret, eyes on what spilled.','Nostalgia, childhood, a warm past.','Illusions, too many options, dreams without ground.','Leaving, searching deeper, walking away from full.','Contentment, a wish fulfilled, comfort.','Harmony, family, happiness complete.','A student of feelings, a tender message, a creative spark.','A romantic, an offer, moving toward a dream.','Empathy, care, emotional maturity.','Calm feelings, support, wisdom of the heart.']},
+ wands:{en:'Wands',prefix:'w',lines:['A spark, inspiration, a project starting.','A plan, a horizon, choosing a direction.','Waiting, first results, expansion.','A celebration at home, stability, a milestone.','Rivalry, arguments, energy pulling apart.','Victory, recognition, triumph in the open.','Defense, standing your ground, fighting for your spot.','Speed, news, rapid movement.','Fatigue, wariness, the last line.','Overload, a heavy load, finishing by force.','An enthusiast, good news, a first try.','A rush, adventure, a fast start.','Charisma, confidence, warm energy.','A leader, vision, mature fire.']},
+ swords:{en:'Swords',prefix:'s',lines:['Clarity, a breakthrough of thought, the truth.','A stalemate, a blind choice, a truce.','Pain, a broken heart, a bitter truth.','Rest, recovery, a pause after the storm.','A hollow win, conflict, winning at the cost of the relationship.','A crossing, leaving, moving toward calm.','Cunning, a side route, things left unsaid.','A trap, limits, fear of stepping.','Anxiety, sleeplessness, 3 a.m. thoughts.','Rock bottom, a painful end, up from here.','Curiosity, watching, new ideas.','Onslaught, haste, attacking with arguments.','Clear-eyed, boundaries, a clear mind.','Logic, authority, cool clarity.']},
+ pentacles:{en:'Pentacles',prefix:'p',lines:['A chance, a seed of income, a material beginning.','Juggling, balancing tasks, flexibility.','Craft, teamwork, a first review of the work.','Holding on, control, fear of losing.','Need, cold, feeling left outside.','Exchange, generosity, the give-and-take balance.','Waiting, checking the sprouts, patience.','Craftsmanship, careful work, honing a skill.','Plenty, self-sufficiency, fruits of labor.','Legacy, family, long-term ground.','Study, a practical start, money news.','Persistence, routine, slow reliable movement.','Care for the home, practicality, cozy resource.','Abundance, reliability, master of the business.']}};
+const CARDS=[];
+MAJ.forEach((m,i)=>CARDS.push({id:'m'+i,arc:'major',num:i,name:m[0],line:m[1]}));
+for(const k of Object.keys(SUITS)){const s=SUITS[k];
+  for(let n=1;n<=14;n++){CARDS.push({id:s.prefix+n,arc:k,num:n,name:RANKS_EN[n-1]+' of '+s.en,line:s.lines[n-1]});}}
+const BYID={};CARDS.forEach(c=>BYID[c.id]=c);
+const QUOTES=['Calm is the only rule.','Three words first — then the line.','Progress is calibration, not magic.','The first draw is the answer.','A trainer, not an oracle.'];
+
+/* ============ card art (vector fallback) ============ */
+let SVG_UID=0;
+const PAL_UI={ink:'var(--ink)',indigo:'var(--indigo)',gold:'var(--gold)',gold2:'var(--gold2)',mag:'var(--magenta)',green:'var(--green)',line:'var(--line)'};
+const PAL_SH={ink:'#1b2138',indigo:'#2b3a67',gold:'#a9761f',gold2:'#c8952f',mag:'#b0568c',green:'#2e7d5b',line:'#d9d2c0'};
+function starPath(x,y,R,r,n,rot){let p='';for(let i=0;i<n*2;i++){const rad=i%2===0?R:r,a=(Math.PI*i/n)+(rot||0)-Math.PI/2;p+=(i?'L':'M')+(x+rad*Math.cos(a)).toFixed(1)+' '+(y+rad*Math.sin(a)).toFixed(1);}return p+'Z';}
+function suitGlyph(suit,x,y,s,P){
+  const t=`transform="translate(${x} ${y}) scale(${s/40})"`;
+  if(suit==='cups')return `<g ${t} fill="none" stroke="${P.indigo}" stroke-width="3" stroke-linecap="round"><path d="M-14 -14 Q0 8 14 -14 L11 -19 H-11 Z" fill="${P.gold2}33"/><line x1="0" y1="3" x2="0" y2="12"/><path d="M-9 15 H9"/></g>`;
+  if(suit==='wands')return `<g ${t} stroke="${P.green}" stroke-width="3" stroke-linecap="round"><rect x="-3" y="-17" width="6" height="34" rx="3" fill="${P.green}22"/><circle cx="-8" cy="-8" r="2.6" fill="${P.gold2}" stroke="none"/><circle cx="8" cy="0" r="2.6" fill="${P.gold2}" stroke="none"/><circle cx="-8" cy="8" r="2.6" fill="${P.gold2}" stroke="none"/></g>`;
+  if(suit==='swords')return `<g ${t} fill="${P.indigo}"><path d="M0 -18 L4 -10 L3 8 H-3 L-4 -10 Z"/><rect x="-9" y="8" width="18" height="3.4" rx="1.7"/><rect x="-2" y="11" width="4" height="7"/><circle cx="0" cy="19.5" r="2.6" fill="${P.gold2}"/></g>`;
+  return `<g ${t}><circle r="16" fill="${P.gold2}22" stroke="${P.gold}" stroke-width="3"/><path d="${starPath(0,0,11,4.6,5,0)}" fill="${P.gold}" stroke="none"/></g>`;
+}
+function crown(kind,x,y,P){
+  const t=`transform="translate(${x} ${y})"`;
+  if(kind===11)return `<g ${t} fill="none" stroke="${P.gold}" stroke-width="3" stroke-linecap="round"><path d="M-13 8 L0 -12 L13 8 Z"/><circle cx="0" cy="-16" r="3" fill="${P.gold}"/></g>`;
+  if(kind===12)return `<g ${t} fill="none" stroke="${P.indigo}" stroke-width="3.4" stroke-linecap="round"><path d="M-13 2 L0 -8 L13 2 M-13 12 L0 2 L13 12 M-13 22 L0 12 L13 22"/></g>`;
+  if(kind===13)return `<g ${t} fill="${P.gold2}33" stroke="${P.gold}" stroke-width="3" stroke-linejoin="round"><path d="M-15 10 Q-15 -6 -7 -1 Q0 -13 7 -1 Q15 -6 15 10 Z"/><circle cx="-9" cy="-6" r="2.4" fill="${P.gold}"/><circle cx="0" cy="-12" r="2.4" fill="${P.gold}"/><circle cx="9" cy="-6" r="2.4" fill="${P.gold}"/></g>`;
+  return `<g ${t} fill="${P.gold2}33" stroke="${P.gold}" stroke-width="3" stroke-linejoin="round"><path d="M-15 10 L-15 -4 L-7 3 L0 -9 L7 3 L15 -4 L15 10 Z"/><line x1="0" y1="-13" x2="0" y2="-21"/><line x1="-4" y1="-17" x2="4" y2="-17"/></g>`;
+}
+const PIPS={1:[[.5,.5]],2:[[.5,.26],[.5,.74]],3:[[.5,.2],[.5,.5],[.5,.8]],4:[[.3,.26],[.7,.26],[.3,.74],[.7,.74]],5:[[.3,.24],[.7,.24],[.5,.5],[.3,.76],[.7,.76]],6:[[.3,.22],[.7,.22],[.3,.5],[.7,.5],[.3,.78],[.7,.78]],7:[[.3,.2],[.7,.2],[.5,.35],[.3,.55],[.7,.55],[.3,.8],[.7,.8]],8:[[.3,.18],[.7,.18],[.3,.39],[.7,.39],[.3,.61],[.7,.61],[.3,.82],[.7,.82]],9:[[.3,.18],[.7,.18],[.3,.39],[.7,.39],[.5,.5],[.3,.61],[.7,.61],[.3,.82],[.7,.82]],10:[[.3,.16],[.7,.16],[.5,.28],[.3,.4],[.7,.4],[.3,.6],[.7,.6],[.5,.72],[.3,.84],[.7,.84]]};
+function minorArt(c,P){
+  const suit=c.arc,n=c.num;let s='';
+  if(n<=10){
+    const size=n===1?150:(n<=4?62:50);
+    PIPS[n].forEach(pt=>{s+=suitGlyph(suit,60+pt[0]*180,80+pt[1]*340,size,P);});
+    if(n===1)s+=`<circle cx="150" cy="250" r="105" fill="none" stroke="${P.gold2}" stroke-width="2" stroke-dasharray="4 7"/>`;
+  }else{
+    s+=crown(n,150,130,P);
+    s+=suitGlyph(suit,150,300,130,P);
+    s+=suitGlyph(suit,52,60,30,P)+suitGlyph(suit,248,440,30,P);
+  }
+  return s;
+}
+function majorArt(n,P){
+  const pa=(d,col,w)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w||3.5}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const ci=(x,y,r,col,f,w)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f||'none'}" stroke="${col}" stroke-width="${w||3}"/>`;
+  const li=(x1,y1,x2,y2,col,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w||3.5}" stroke-linecap="round"/>`;
+  const re=(x,y,w,h,col,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f||'none'}" stroke="${col}" stroke-width="3"/>`;
+  const st=(x,y,R,r,k,col,rot)=>`<path d="${starPath(x,y,R,r,k,rot)}" fill="${col}" stroke="none"/>`;
+  const rays=(x,y,r1,r2,k,col)=>{let o='';for(let i=0;i<k;i++){const a=Math.PI*2*i/k;o+=li(x+r1*Math.cos(a),y+r1*Math.sin(a),x+r2*Math.cos(a),y+r2*Math.sin(a),col,3);}return o;};
+  switch(n){
+   case 0:return ci(212,118,26,P.gold)+rays(212,118,32,44,8,P.gold2)+pa('M60 400 L140 378 L166 424 L246 434',P.indigo,4)+li(96,312,140,246,P.indigo,4)+ci(147,238,12,P.gold2,P.gold2+'44')+pa('M147 238 q22 -20 36 -10',P.gold,3);
+   case 1:return pa('M115 105 C115 88 142 88 150 105 C158 122 185 122 185 105 C185 88 158 88 150 105 C142 122 115 122 115 105 Z',P.gold,3.5)+li(150,150,150,300,P.indigo,5)+ci(150,146,6,P.gold2,P.gold2)+ci(150,304,6,P.gold2,P.gold2)+suitGlyph('cups',92,382,30,P)+suitGlyph('wands',131,382,30,P)+suitGlyph('swords',170,382,30,P)+suitGlyph('pentacles',209,382,30,P);
+   case 2:return re(82,140,26,230,P.indigo,P.indigo+'22')+re(192,140,26,230,P.indigo,P.indigo+'22')+`<path d="M168 203 A36 36 0 1 0 168 267 A28 28 0 1 1 168 203 Z" fill="${P.gold2}" stroke="none"/>`+re(132,306,36,20,P.gold);
+   case 3:return ci(150,222,34,P.indigo)+li(150,256,150,300,P.indigo)+li(132,280,168,280,P.indigo)+st(118,148,10,4,5,P.gold2)+st(150,136,12,5,5,P.gold2)+st(182,148,10,4,5,P.gold2)+pa('M84 330 q10 -40 4 -78 M216 330 q-10 -40 -4 -78',P.green,3);
+   case 4:return re(95,175,110,180,P.indigo,P.indigo+'18')+pa('M95 175 q-24 -6 -20 -30 q18 4 20 18',P.gold,3.5)+pa('M205 175 q24 -6 20 -30 q-18 4 -20 18',P.gold,3.5)+ci(150,140,12,P.gold)+li(150,120,150,132,P.gold)+li(144,126,156,126,P.gold);
+   case 5:return `<g transform="rotate(-28 150 260)">${ci(150,215,14,P.gold)}${li(150,229,150,320,P.gold,4)}${li(150,300,162,300,P.gold,4)}${li(150,312,160,312,P.gold,4)}</g><g transform="rotate(28 150 260)">${ci(150,215,14,P.indigo)}${li(150,229,150,320,P.indigo,4)}${li(150,300,138,300,P.indigo,4)}${li(150,312,140,312,P.indigo,4)}</g>`+re(126,120,48,14,P.gold2,P.gold2+'33')+re(133,105,34,12,P.gold2)+re(140,92,20,10,P.gold2);
+   case 6:return ci(150,148,22,P.gold)+rays(150,148,28,40,8,P.gold2)+ci(131,262,32,P.indigo)+ci(169,262,32,P.gold)+pa('M110 340 q40 22 80 0',P.mag,3);
+   case 7:return ci(150,330,40,P.indigo)+rays(150,330,8,38,6,P.indigo)+re(100,148,100,58,P.indigo,P.indigo+'18')+st(125,177,7,3,5,P.gold2)+st(150,177,7,3,5,P.gold2)+st(175,177,7,3,5,P.gold2)+`<path d="M84 300 L108 268 L108 300 Z" fill="${P.ink}"/><path d="M216 300 L192 268 L192 300 Z" fill="none" stroke="${P.gold}" stroke-width="3"/>`;
+   case 8:return pa('M120 118 C120 104 142 104 150 118 C158 132 180 132 180 118 C180 104 158 104 150 118 C142 132 120 132 120 118 Z',P.gold,3)+ci(150,290,44,P.indigo)+rays(150,290,50,66,12,P.gold2)+ci(138,282,3,P.ink,P.ink)+ci(162,282,3,P.ink,P.ink)+pa('M140 302 q10 8 20 0',P.ink,3);
+   case 9:return re(126,196,48,64,P.indigo,P.indigo+'18')+st(150,228,15,6,6,P.gold2)+li(196,158,168,382,P.indigo,5)+pa('M108 196 q42 -48 84 0',P.indigo,4)+pa('M96 400 q54 -18 108 0',P.line,3);
+   case 10:return ci(150,250,82,P.indigo)+ci(150,250,34,P.gold)+rays(150,250,36,80,8,P.indigo)+ci(66,120,9,P.gold2,P.gold2)+ci(234,120,9,P.gold2,P.gold2)+ci(66,380,9,P.gold2,P.gold2)+ci(234,380,9,P.gold2,P.gold2);
+   case 11:return li(150,150,150,330,P.indigo,5)+li(92,182,208,182,P.indigo,5)+pa('M74 224 q18 18 36 0',P.gold,3.5)+li(92,182,74,224,P.gold,3)+li(92,182,110,224,P.gold,3)+pa('M190 224 q18 18 36 0',P.gold,3.5)+li(208,182,190,224,P.gold,3)+li(208,182,226,224,P.gold,3)+li(150,118,150,150,P.gold2,4)+li(140,128,160,128,P.gold2,4);
+   case 12:return li(92,140,92,340,P.indigo,4)+li(208,140,208,340,P.indigo,4)+li(92,140,208,140,P.indigo,4)+li(150,140,150,198,P.gold,3)+`<path d="M120 198 L180 198 L150 260 Z" fill="none" stroke="${P.indigo}" stroke-width="3.5"/>`+ci(150,286,18,P.gold2);
+   case 13:return ci(150,236,26,P.gold)+pa('M150 210 q14 12 0 26 q-14 -12 0 -26 M124 236 q12 -14 26 0 q-12 14 -26 0 M176 236 q-12 -14 -26 0 q12 14 26 0',P.mag,3)+pa('M96 336 Q170 306 212 184',P.indigo,5)+li(118,364,196,222,P.indigo,4)+pa('M128 404 l10 -12 l10 12 l10 -12 l10 12',P.gold,3);
+   case 14:return suitGlyph('cups',104,318,58,P)+suitGlyph('cups',196,214,58,P)+pa('M118 296 Q152 248 182 232',P.gold2,4)+ci(150,136,26,P.indigo)+`<path d="M150 122 L163 146 L137 146 Z" fill="none" stroke="${P.gold}" stroke-width="3"/>`;
+   case 15:return ci(150,168,44,P.indigo)+`<path d="${starPath(150,168,34,14,5,Math.PI)}" fill="none" stroke="${P.mag}" stroke-width="3"/>`+`<ellipse cx="122" cy="330" rx="16" ry="10" fill="none" stroke="${P.indigo}" stroke-width="3.5"/><ellipse cx="150" cy="344" rx="16" ry="10" fill="none" stroke="${P.indigo}" stroke-width="3.5"/><ellipse cx="178" cy="330" rx="16" ry="10" fill="none" stroke="${P.indigo}" stroke-width="3.5"/>`+pa('M150 262 q-10 -16 0 -30 q10 14 0 30',P.gold2,3);
+   case 16:return re(120,172,60,212,P.indigo,P.indigo+'18')+`<g transform="rotate(-18 137 152)">${re(112,140,50,22,P.gold2,P.gold2+'33')}</g>`+pa('M214 108 L168 200 L198 200 L152 302',P.gold,5)+ci(104,300,5,P.gold2,P.gold2)+ci(206,330,5,P.gold2,P.gold2)+ci(96,360,5,P.gold2,P.gold2);
+   case 17:return st(150,186,46,19,8,P.gold2)+st(96,120,10,4,5,P.gold)+st(204,120,10,4,5,P.gold)+st(84,236,9,4,5,P.gold)+st(216,236,9,4,5,P.gold)+st(110,300,9,4,5,P.gold)+st(190,300,9,4,5,P.gold)+st(150,110,8,3,5,P.gold)+pa('M70 382 q20 -14 40 0 q20 14 40 0 q20 -14 40 0 q20 14 40 0',P.indigo,3)+pa('M70 408 q20 -14 40 0 q20 14 40 0 q20 -14 40 0 q20 14 40 0',P.indigo,3);
+   case 18:return `<path d="M170 116 A40 40 0 1 0 170 184 A31 31 0 1 1 170 116 Z" fill="${P.gold2}"/>`+ci(140,146,3,P.ink,P.ink)+ci(152,158,3,P.ink,P.ink)+re(78,300,30,84,P.indigo,P.indigo+'18')+re(192,300,30,84,P.indigo,P.indigo+'18')+pa('M150 430 q-22 -58 0 -108 q22 -50 0 -92',P.indigo,3)+ci(116,250,4,P.mag,P.mag)+ci(184,262,4,P.mag,P.mag)+ci(150,232,4,P.mag,P.mag);
+   case 19:return ci(150,218,52,P.gold,P.gold2+'33')+rays(150,218,60,82,12,P.gold2)+ci(136,210,4,P.ink,P.ink)+ci(164,210,4,P.ink,P.ink)+pa('M136 232 q14 12 28 0',P.ink,3)+li(70,400,230,400,P.indigo,3)+ci(96,372,9,P.gold2,P.gold2+'44')+ci(132,378,9,P.gold2,P.gold2+'44')+ci(168,378,9,P.gold2,P.gold2+'44')+ci(204,372,9,P.gold2,P.gold2+'44');
+   case 20:return `<path d="M118 152 L202 130 L202 176 Z" fill="${P.indigo}22" stroke="${P.indigo}" stroke-width="3"/>`+pa('M212 132 q16 22 0 44 M226 122 q26 32 0 64',P.gold2,3)+re(100,330,26,62,P.indigo,P.indigo+'18')+re(137,318,26,74,P.indigo,P.indigo+'18')+re(174,330,26,62,P.indigo,P.indigo+'18')+li(150,236,150,268,P.gold,3)+li(138,252,162,252,P.gold,3);
+   default:return `<ellipse cx="150" cy="250" rx="72" ry="132" fill="none" stroke="${P.green}" stroke-width="4"/>`+pa('M92 170 l-12 -8 M86 220 l-14 -4 M86 280 l-14 4 M92 330 l-12 8 M208 170 l12 -8 M214 220 l14 -4 M214 280 l14 4 M208 330 l12 8',P.green,3)+pa('M150 196 q26 30 0 60 q-26 30 0 60',P.gold,5)+ci(150,178,12,P.gold)+suitGlyph('cups',60,96,26,P)+suitGlyph('wands',240,96,26,P)+suitGlyph('swords',60,404,26,P)+suitGlyph('pentacles',240,404,26,P);
+  }
+}
+function cardSVG(c,share){
+  const P=share?PAL_SH:PAL_UI, id='g'+(++SVG_UID);
+  const art=c.arc==='major'?majorArt(c.num,P):minorArt(c,P);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500" role="img"><defs><linearGradient id="${id}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${share?'#fbf5e8':'var(--card)'}"/><stop offset="1" stop-color="${share?'#f3ecdb':'var(--bg2)'}"/></linearGradient><filter id="${id}n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0.05 0"/></filter></defs><rect width="300" height="500" rx="18" fill="url(#${id}p)"/><rect x="10" y="10" width="280" height="480" rx="12" fill="none" stroke="${P.gold}" stroke-width="2"/><rect x="18" y="18" width="264" height="464" rx="8" fill="none" stroke="${P.line}" stroke-width="1"/>${art}<rect width="300" height="500" rx="18" filter="url(#${id}n)" opacity=".5"/></svg>`;
+}
+
+/* ============ deck image loader ============ */
+const imgCache={}, imgFail={};let learned=null;
+function imgCandidates(c){
+  const dirs=['','cards/','cards/cards/'],exts=['jpg','png','jpeg','webp'];let names=[];
+  if(c.arc==='major'){const n=pad2(c.num);const s=c.name.toLowerCase().replace(/^the /,'').replace(/[^a-z0-9]+/g,'-');
+    names=['major_'+n,'major-'+n,'major_'+n+'_'+s,'major-'+n+'-'+s,s,'the-'+s,n,'m'+n];}
+  else{const nn=pad2(c.num);const rk=RANKS_EN[c.num-1].toLowerCase();
+    names=[c.arc+'_'+nn,c.arc+'-'+nn,nn+'-'+c.arc,rk+'-of-'+c.arc,c.arc+nn,c.arc+'-'+c.num];}
+  const out=[];
+  if(learned)out.push(learned.dir+names[learned.ni]+'.'+learned.ext);
+  for(const d of dirs)for(const ni of [0,1])for(const e of exts)out.push(d+names[ni]+'.'+e);
+  for(const d of dirs)for(const e of ['jpg','png'])for(let ni=2;ni<names.length;ni++)out.push(d+names[ni]+'.'+e);
+  return [...new Set(out)].slice(0,30).map(u=>({u,ni:names.findIndex(n=>n&&u.includes(n)),dir:u.startsWith('cards/cards/')?'cards/cards/':(u.startsWith('cards/')?'cards/':''),ext:u.split('.').pop()}));
+}
+function tryImg(url){return new Promise(res=>{const im=new Image();im.onload=()=>res(url);im.onerror=()=>res(null);im.src=url;});}
+async function deckImage(c){
+  if(!DB.profile.settings.images)return null;
+  if(imgCache[c.id])return imgCache[c.id];
+  if(imgFail[c.id])return null;
+  for(const cand of imgCandidates(c)){
+    const ok=await tryImg(cand.u);
+    if(ok){imgCache[c.id]=ok;learned={dir:cand.dir,ext:cand.ext,ni:Math.max(0,cand.ni)};return ok;}
+  }
+  imgFail[c.id]=1;return null;
+}
+function paintVisual(el,card){
+  if(!el)return;
+  el.innerHTML=cardSVG(card,false);
+  deckImage(card).then(u=>{if(u&&el.isConnected)el.innerHTML=`<img src="${u}" alt="${esc(card.name)}">`;});
+}
+function paintMinis(root){(root||document).querySelectorAll('.mini[data-vis],.gv[data-vis]').forEach(el=>{if(el.dataset.painted)return;el.dataset.painted='1';paintVisual(el,BYID[el.dataset.vis]);});}
+
+/* ============ store ============ */
+const KEY='pocket-tarot-trainer-v1';
+function freshDB(){return{version:1,onboarded:false,goal:'self',readings:[],dailyTasks:[],
+ profile:{rank:0,xp:0,streak:0,bestStreak:0,practiceDays:[],achievements:{},
+ settings:{theme:'light',images:true,timer:false},createdAt:Date.now()}};}
+let DB;
+try{DB=JSON.parse(localStorage.getItem(KEY))||freshDB();}catch(e){DB=freshDB();}
+if(!DB.profile)DB=freshDB();
+DB.profile.settings=Object.assign({theme:'light',images:true,timer:false},DB.profile.settings);
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+
+/* ============ stats ============ */
+function active(){return DB.readings.filter(r=>!r.storm);}
+function within(rs,days){const cut=Date.now()-days*86400000;return rs.filter(r=>r.ts>=cut);}
+function stats(){
+  const A=active();
+  const ov=A.filter(r=>r.overlap!=null);
+  const cl=A.filter(r=>r.checklist!=null);
+  const multi=A.filter(r=>r.mode==='two'||r.mode==='three');
+  const cross=A.filter(r=>r.mode==='cross');
+  const conf=A.filter(r=>r.delayedCheck&&r.delayedCheck.status!=='no'&&r.delayedCheck.ageDays>=14);
+  return{total:A.length,days:DB.profile.practiceDays.length,
+   ov7:r1(avg(within(ov,7).map(r=>r.overlap))),ov30:r1(avg(within(ov,30).map(r=>r.overlap))),
+   cl7:r1(avg(within(cl,7).map(r=>r.checklist))),cl30:r1(avg(within(cl,30).map(r=>r.checklist))),
+   clCross:r1(avg(cross.map(r=>r.checklist||0))),multi:multi.length,cross:cross.length,conf:conf.length,
+   sentences:A.filter(r=>r.sentence&&r.sentence.trim()).length,streak:DB.profile.streak,best:DB.profile.bestStreak};
+}
+function trend7(){
+  const ov=active().filter(r=>r.overlap!=null);
+  const a=avg(within(ov,7).map(r=>r.overlap));
+  const cut1=Date.now()-7*86400000,cut2=Date.now()-14*86400000;
+  const b=avg(ov.filter(r=>r.ts>=cut2&&r.ts<cut1).map(r=>r.overlap));
+  if(!ov.filter(r=>r.ts>=cut1).length)return{d:0,dir:'flat'};
+  const d=r1(a-b);return{d,dir:d>0.2?'up':d<-0.2?'down':'flat'};
+}
+function recomputeStreak(){
+  const set=new Set(DB.dailyTasks.filter(t=>t.done).map(t=>t.date));
+  let d=new Date(),n=0;
+  const iso=x=>x.getFullYear()+'-'+pad2(x.getMonth()+1)+'-'+pad2(x.getDate());
+  if(!set.has(iso(d)))d.setDate(d.getDate()-1);
+  while(set.has(iso(d))){n++;d.setDate(d.getDate()-1);}
+  DB.profile.streak=n;DB.profile.bestStreak=Math.max(DB.profile.bestStreak,n);
+}
+const RANKS=[
+ {name:'Spark',glyph:'✦',cond:'1 reading',test:s=>s.total>=1},
+ {name:'Apprentice',glyph:'☾',cond:'7 practice days · 10 readings',test:s=>s.days>=7&&s.total>=10},
+ {name:'Reader',glyph:'✧',cond:'21 days · 30 readings · overlap ≥ 1.5',test:s=>s.days>=21&&s.total>=30&&s.ov30>=1.5},
+ {name:'Interpreter',glyph:'✍',cond:'30 readings in 2–3 cards · checklist ≥ 2.5',test:s=>s.multi>=30&&s.cl30>=2.5},
+ {name:'Guide',glyph:'⚖',cond:'10 Crosses · Cross checklist ≥ 3 · 5 confirmations',test:s=>s.cross>=10&&s.clCross>=3&&s.conf>=5},
+ {name:'Master of Mirrors',glyph:'❖',cond:'90 days · 100 readings · overlap ≥ 2.5 · checklist ≥ 3.5',test:s=>s.days>=90&&s.total>=100&&s.ov30>=2.5&&s.cl30>=3.5}];
+function missingFor(i,s){
+  const m=[];
+  const need=(ok,txt)=>{if(!ok)m.push(txt);};
+  if(i===1){need(s.days>=7,(7-s.days)+' practice days');need(s.total>=10,(10-s.total)+' readings');}
+  if(i===2){need(s.days>=21,(21-s.days)+' practice days');need(s.total>=30,(30-s.total)+' readings');need(s.ov30>=1.5,'overlap 1.5 (now '+(s.ov30||0)+')');}
+  if(i===3){need(s.multi>=30,(30-s.multi)+' readings in 2–3 cards');need(s.cl30>=2.5,'checklist 2.5 (now '+(s.cl30||0)+')');}
+  if(i===4){need(s.cross>=10,(10-s.cross)+' Crosses');need(s.clCross>=3,'Cross checklist 3');need(s.conf>=5,(5-s.conf)+' delayed confirmations');}
+  if(i===5){need(s.days>=90,(90-s.days)+' practice days');need(s.total>=100,(100-s.total)+' readings');need(s.ov30>=2.5,'overlap 2.5');need(s.cl30>=3.5,'checklist 3.5');}
+  return m;
+}
+function evalRank(){const s=stats();let r=0;for(let i=0;i<RANKS.length;i++){if(RANKS[i].test(s))r=i;else break;}
+  if(r>DB.profile.rank){DB.profile.rank=r;toast('New rank: '+RANKS[r].name+' '+RANKS[r].glyph);}else DB.profile.rank=Math.max(DB.profile.rank,r);}
+const ACH=[
+ {id:'first',ic:'✦',name:'First three words',desc:'Your first reading',test:()=>active().length>=1},
+ {id:'nopeek',ic:'☾',name:'Didn\u2019t peek',desc:'10 readings without opening the line',test:()=>active().filter(r=>!r.lineOpened).length>=10},
+ {id:'storm',ic:'⛈',name:'Storm detector',desc:'Marked storm honestly 5 times',test:()=>DB.readings.filter(r=>r.storm).length>=5},
+ {id:'st7',ic:'⌛',name:'Seven days straight',desc:'Streak of 7 days',test:()=>DB.profile.bestStreak>=7},
+ {id:'st30',ic:'☀',name:'Thirty days',desc:'Streak of 30 days',test:()=>DB.profile.bestStreak>=30},
+ {id:'suit',ic:'❖',name:'Suit complete',desc:'All 14 cards of one suit',test:()=>{const A=active();return Object.keys(SUITS).some(k=>{const ids=new Set(A.filter(r=>r.cards.some(id=>BYID[id]&&BYID[id].arc===k)).flatMap(r=>r.cards));return CARDS.filter(c=>c.arc===k).every(c=>ids.has(c.id));});}},
+ {id:'majors',ic:'✧',name:'Majors complete',desc:'All 22 Major Arcana',test:()=>{const ids=new Set(active().flatMap(r=>r.cards));return CARDS.filter(c=>c.arc==='major').every(c=>ids.has(c.id));}},
+ {id:'diff',ic:'⚖',name:'The 2↔3 difference',desc:'5 Crosses with the difference field',test:()=>active().filter(r=>r.mode==='cross'&&r.diff23&&r.diff23.trim()).length>=5},
+ {id:'delay',ic:'⏳',name:'Delayed glance',desc:'5 confirmations after 2+ weeks',test:()=>active().filter(r=>r.delayedCheck&&r.delayedCheck.status!=='no'&&r.delayedCheck.ageDays>=14).length>=5},
+ {id:'calib',ic:'↗',name:'Calibration',desc:'Overlap grew from <1 to ≥2',test:()=>{const ov=active().filter(r=>r.overlap!=null).sort((a,b)=>a.ts-b.ts);if(ov.length<20)return false;return avg(ov.slice(0,10).map(r=>r.overlap))<1&&avg(ov.slice(-10).map(r=>r.overlap))>=2;}},
+ {id:'honest',ic:'✍',name:'Honest sentence',desc:'Named the contradiction in a sentence',test:()=>active().some(r=>r.flags&&r.flags[3])},
+ {id:'ten',ic:'✚',name:'Ten readings',desc:'10 readings in the journal',test:()=>active().length>=10},
+ {id:'cross1',ic:'♛',name:'First Cross',desc:'Your first 4-card spread',test:()=>active().some(r=>r.mode==='cross')},
+ {id:'friend',ic:'✉',name:'Explained to a friend',desc:'3 out-loud explanations',test:()=>active().filter(r=>r.explained).length>=3},
+ {id:'deck',ic:'⬡',name:'Full deck',desc:'All 78 cards at least once',test:()=>{const ids=new Set(active().flatMap(r=>r.cards));return ids.size>=78;}}];
+RANKS.forEach(r=>{r.glyph+='\uFE0E';});ACH.forEach(a=>{a.ic+='\uFE0E';});
+function evalAch(){for(const a of ACH){if(!DB.profile.achievements[a.id]&&a.test()){DB.profile.achievements[a.id]=Date.now();toast(a.ic+' Achievement: '+a.name);}}}
+
+/* ============ daily tasks ============ */
+const TASKS={
+ t_blind:{name:'Blind',mins:2,desc:'1 card, 3 words — don\u2019t open the line',mode:'one'},
+ t_one:{name:'Calibration',mins:3,desc:'1 card + line + overlap',mode:'one'},
+ t_two:{name:'Relationship',mins:7,desc:'2 cards: positions → read → one sentence',mode:'two'},
+ t_three:{name:'Story',mins:10,desc:'3 cards: story → formula sentence',mode:'three'},
+ t_cross:{name:'The 2↔3 difference',mins:12,desc:'Cross: what separates \u201Cdon\u2019t\u201D from \u201Cdo\u201D',mode:'cross'},
+ t_scary:{name:'Scary card',mins:5,desc:'Pick the card that scares you → 3 words → line → why it scared you',mode:'scary'},
+ t_suit:{name:'One suit',mins:5,desc:'Open a suit → find the most confusing card → 3 words',mode:'suit'},
+ t_friend:{name:'Explain to a friend',mins:3,desc:'1 card, explain it out loud in 60 seconds (timer optional)',mode:'friend'},
+ t_return:{name:'Return',mins:5,desc:'Delayed check of an old reading',mode:'return'}};
+function unlocks(){const s=stats();return{one:true,two:s.total>=5,three:s.total>=15,cross:DB.profile.rank>=3,free:DB.profile.rank>=4};}
+function delayedEligible(){return active().filter(r=>!r.delayedCheck&&daysAgo(r.ts)>=14).sort((a,b)=>a.ts-b.ts);}
+function ensureToday(){
+  const d=todayISO();
+  if(DB.dailyTasks.some(t=>t.date===d))return;
+  const u=unlocks();const pool=['t_blind','t_one','t_scary','t_suit','t_friend'];
+  if(u.two)pool.push('t_two');if(u.three)pool.push('t_three');if(u.cross)pool.push('t_cross');
+  if(delayedEligible().length)pool.push('t_return');
+  const w={self:{t_one:3,t_return:3,t_blind:1},intuition:{t_blind:3,t_scary:3,t_suit:3},journal:{t_two:3,t_three:3,t_friend:2}}[DB.goal]||{};
+  const r=rng(hashStr(d+DB.goal));
+  const scored=pool.map(id=>({id,s:(w[id]||1)+r()*2})).sort((a,b)=>b.s-a.s);
+  scored.slice(0,DB.profile.rank>=2?3:2).forEach(x=>DB.dailyTasks.push({date:d,taskId:x.id,done:false}));
+  save();
+}
+function markPractice(){const d=todayISO();if(!DB.profile.practiceDays.includes(d))DB.profile.practiceDays.push(d);recomputeStreak();}
+function completeTask(taskId){
+  const d=todayISO();let t=DB.dailyTasks.find(x=>x.date===d&&x.taskId===taskId&&!x.done);
+  if(t){t.done=true;DB.profile.xp+=15;markPractice();toast('Daily task complete ✓');return true;}
+  return false;
+}
+function afterReading(r){
+  if(r.storm){evalAch();save();return;}
+  DB.profile.xp+=({one:10,scary:10,suit:10,friend:10,two:20,three:30,cross:40,free:15})[r.mode]||10;
+  const today=DB.dailyTasks.filter(t=>t.date===todayISO()&&!t.done);
+  let done=false;
+  if(r.taskId)done=completeTask(r.taskId);
+  if(!done){
+    const map={one:['t_one','t_blind'],scary:['t_scary'],suit:['t_suit'],friend:['t_friend'],two:['t_two'],three:['t_three'],cross:['t_cross']};
+    for(const t of today){
+      if(!(map[r.mode]||[]).includes(t.taskId))continue;
+      if(t.taskId==='t_blind'&&r.lineOpened)continue;
+      if(t.taskId==='t_cross'&&!(r.diff23&&r.diff23.trim()))continue;
+      done=completeTask(t.taskId);break;
+    }
+  }
+  if(!done&&!DB.dailyTasks.some(t=>t.date===todayISO()&&t.done)){
+    DB.dailyTasks.push({date:todayISO(),taskId:'practice',done:true});markPractice();
+  }
+  evalRank();evalAch();save();
+}
+
+/* ============ coach: steppers & notes ============ */
+const MODE_STEPS={
+ one:['Card drawn','Three words','Open the line','Score overlap','Save'],
+ friend:['Card drawn','Three words','Open the line','Explain out loud','Score overlap','Save'],
+ scary:['Pick the fear','Three words','Open the line','Why it scared','Score overlap','Save'],
+ suit:['Pick a suit','Three words','Open the line','Score overlap','Save'],
+ two:['Name positions','Card 1','Card 2','One sentence','Checklist','Save'],
+ three:['Name positions','Card 1','Card 2','Card 3','One sentence','Checklist','Save'],
+ cross:['Name positions','Card 1','Card 2','Card 3','Card 4','Sentence + 2↔3','Checklist','Save'],
+ free:['Name positions','Cards','One sentence','Checklist','Save']};
+function stepIdx(list){
+  if(F.step==='pick'||F.step==='setup')return 0;
+  if(F.step==='card'){
+    const base=1;
+    if(!wordsOK(F.idx))return base;
+    if(!F.opened[F.idx])return base+1;
+    if(F.mode==='scary'){if(!F.fearNote.trim())return base+2;return F.overlap==null?base+3:list.length-1;}
+    if(F.mode==='friend'){if(!F.explained)return base+2;return F.overlap==null?base+3:list.length-1;}
+    return F.overlap==null?base+2:list.length-1;
+  }
+  if(F.step==='phrase'){
+    const n=F.flags.filter(Boolean).length;
+    if(!F.sentence.trim())return list.length-3;
+    if(n===0)return list.length-2;
+    return list.length-1;
+  }
+  return 0;
+}
+function stepperHTML(){
+  if(!F)return '';
+  const list=MODE_STEPS[F.mode]||MODE_STEPS.one;
+  const cur=stepIdx(list);
+  return `<div class="stepper" aria-label="Progress through this reading">${list.map((s,i)=>`<span class="stp ${i<cur?'done':i===cur?'now':''}"><i>${i<cur?'✓':i+1}</i>${s}</span>`).join('')}<span class="hintline" style="margin:0 0 0 10px">step ${Math.min(cur+1,list.length)} of ${list.length}</span></div>`;
+}
+function coachHTML(){
+  if(!F)return '';
+  const list=MODE_STEPS[F.mode]||MODE_STEPS.one;
+  const label=list[stepIdx(list)];
+  let body='';
+  if(/Pick the fear/.test(label))body='Scroll the gallery. Names are shown on purpose here — choose the card that tightens your chest. Picking it <b>is</b> the exercise.';
+  else if(/Pick a suit/.test(label))body='Open a suit and look at all 14 cards with no names. Pick the one you can describe least. Confusion is a target, not a failure.';
+  else if(/Three words/.test(label))body='Write what you <b>see</b>: figure · action · mood. Nouns and verbs beat abstractions — \u201Cman, swords, smug\u201D is better than \u201Cconflict\u201D. There is no wrong answer; this is your baseline.';
+  else if(/Open the line/.test(label))body='Three words in — good, that\u2019s the hard part done. Now open the guide line and read it once, slowly. The card\u2019s name appears with it.';
+  else if(/Score overlap/.test(label))body='Count <b>ideas</b>, not exact words: 3 = all three of yours are in the line, 2 = two, 1 = one, 0 = none. Synonyms count (\u201Cpause\u201D ≈ \u201Cquiet\u201D). Honesty is the metric — the app never judges it.';
+  else if(/Explain out loud/.test(label))body='Say it like to a friend: what happens on this card, what it advises. Sixty seconds is plenty. The timer is optional and silent — no countdown, no alarm.';
+  else if(/Why it scared/.test(label))body='One or two sentences: what exactly felt threatening? Naming the fear usually shrinks it — and gives your next read a reference point.';
+  else if(/Name positions/.test(label))body='A card answers only its position\u2019s question — never \u201Cin general\u201D. Pick a preset or rename the positions to fit your real question.';
+  else if(/^Card \d/.test(label))body=`Card ${F.idx+1} of ${F.count} in position \u201C${esc(F.positions[F.idx]||'')}\u201D. Three words from what you see, then open its line — only then draw the next card.`;
+  else if(/sentence/i.test(label))body='Link, don\u2019t list: one sentence with <b>but / so / because</b>. If you wrote a list of meanings, rewrite it as \u201CBecause X, Y — so Z\u201D.'+(F.mode==='cross'?' For the Cross, the 2↔3 field is the whole point: similar cards, different actions.':'');
+  else if(/Checklist/.test(label))body='Four honesty checks. #4 matters most: if the cards disagree, <b>say so</b> — naming a contradiction beats smoothing it over.';
+  else if(/Save/.test(label))body='Save as is. The first draw is the answer — there is deliberately no redraw button anywhere in this trainer.';
+  else if(/Card drawn/.test(label))body='Your card is face-up below. Look at it for ten seconds before typing: posture, colors, direction of gaze.';
+  return body?`<div class="coach"><span class="ck">✦ Coach · ${esc(label)}</span>${body}</div>`:'';
+}
+
+/* ============ practice flow ============ */
+let F=null,lastR=null,timerInt=null;
+const PRESETS={
+ two:[['For','Against'],['Situation','Advice'],['Me','The other person']],
+ three:[['Past','Present','Future'],['Situation','Obstacle','Advice'],['Option A','Option B','Advice'],['Think','Feel','Do']],
+ cross:[['What this is about','Don\u2019t do','Do','Where it leads']]};
+const FORMULA={two:'\u201C[Card 1], but [card 2] — so…\u201D',three:'\u201CBecause of [1], [2] is happening — so [3]\u201D',cross:'Weave all 4 cards into one sentence. The key is the difference between 2 and 3.',free:'One coherent sentence — if you feel like it.'};
+function startFlow(mode,taskId){
+  lastR=null;
+  const count={one:1,scary:1,suit:1,friend:1,two:2,three:3,cross:4,free:1}[mode];
+  F={mode,taskId:taskId||null,count,positions:mode==='cross'?PRESETS.cross[0].slice():(count>1?PRESETS[mode==='free'?'two':mode][0].slice(0,count):['Card']),
+    preset:0,cards:[],idx:0,words:[],opened:[],overlap:null,flags:[false,false,false,false],sentence:'',diff23:'',storm:false,
+    fearNote:'',explained:false,question:'',startTs:Date.now(),step:(count>1)?'setup':'pick',drawn:false};
+  if(mode==='one'||mode==='friend'){F.step='card';F.cards=[drawCard([])];F.words=[['','','']];F.opened=[false];F.drawn=true;}
+  renderFlow();
+}
+function drawCard(exclude){let c;do{c=CARDS[randInt(78)];}while(exclude.includes(c.id));return c.id;}
+function wordsOK(i){return F.words[i]&&F.words[i].every(w=>w.trim().length>0);}
+function flowTimerHTML(){return DB.profile.settings.timer?'<div class="stepnote">Elapsed: <span class="timer" id="softTimer">0:00</span> · no rush</div>':'';}
+function sizeBlind(i){
+  const wrap=$('#deckwrap');if(!wrap)return;
+  const img=wrap.querySelector('img');if(!img||!img.naturalHeight)return;
+  const full=img.naturalHeight/img.naturalWidth*wrap.clientWidth;
+  wrap.dataset.full=full;
+  wrap.style.height=F.opened[i]?'auto':(full*0.91)+'px';
+}
+function cardAreaHTML(i){
+  const c=BYID[F.cards[i]],opened=F.opened[i];
+  return `<div class="tcard ${F.drawn?'flipped':''}" id="tcard"><div class="tcard-inner">
+    <div class="tface tback">✦</div>
+    <div class="tface tfront" id="cardFront" aria-label="${opened?esc(c.name):'Card hidden until you enter three words'}"></div>
+  </div></div>
+  <div class="cardcap" id="cardCap">${opened?`<div class="nm">${esc(c.name)}</div>`:'<div class="faint small">Name hidden — your three words first</div>'}</div>`;
+}
+function paintCard(i){
+  const c=BYID[F.cards[i]],front=$('#cardFront');if(!front)return;
+  deckImage(c).then(url=>{
+    if(!front.isConnected)return;
+    if(url){front.innerHTML=`<div class="deckwrap ${F.opened[i]?'':'blind'}" id="deckwrap"><img src="${url}" alt=""></div>`;
+      const img=front.querySelector('img');
+      if(img.complete)sizeBlind(i);else img.onload=()=>sizeBlind(i);
+    }else front.innerHTML=cardSVG(c,false);
+  });
+  if(!imgCache[c.id])front.innerHTML=cardSVG(c,false);
+}
+function renderFlow(){
+  clearInterval(timerInt);
+  const el=$('#flow');if(!F){if(!lastR)el.innerHTML='';return;}
+  let h='';
+  if(F.step==='pick'){
+    const scary=F.mode==='scary';
+    h=`<div class="panel">${stepperHTML()}<div class="kicker">${scary?'Scary card':'One suit'}</div>
+    <h3 style="margin:6px 0">${scary?'Pick the card that scares you':'Pick a suit, then the most confusing card'}</h3>
+    ${coachHTML()}
+    ${scary?`<div class="gallery" id="gallery">${CARDS.map(c=>`<button class="gcard" data-act="pick-card" data-id="${c.id}"><div class="gv" data-vis="${c.id}"></div><div class="gn">${esc(c.name)}</div></button>`).join('')}</div>`
+    :`<div class="row" style="margin:10px 0">${Object.keys(SUITS).map(k=>`<button class="btn sm" data-act="pick-suit" data-k="${k}">${SUITS[k].en}</button>`).join('')}</div><div class="gallery" id="gallery"></div>`}
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="cancel-flow">Cancel</button></div></div>`;
+  }
+  else if(F.step==='setup'){
+    const presets=F.mode==='free'?null:PRESETS[F.mode];
+    h=`<div class="panel">${stepperHTML()}<div class="kicker">Step 1 · positions</div>
+    <h3 style="margin:6px 0">Name the positions first</h3>
+    ${coachHTML()}
+    ${F.mode==='free'?`<label class="lbl">How many cards</label><select id="freeCount">${[1,2,3,4].map(n=>`<option ${n===F.count?'selected':''}>${n}</option>`).join('')}</select>`:''}
+    ${presets?`<label class="lbl">Ready-made spread</label><div class="row">${presets.map((p,i)=>`<button class="btn sm ${i===F.preset?'gold':''}" data-act="preset" data-i="${i}">${p.join(' · ')}</button>`).join('')}</div>`:''}
+    <label class="lbl">Position names (your own welcome)</label>
+    ${F.positions.map((p,i)=>`<input type="text" data-pos="${i}" value="${esc(p)}" style="margin-bottom:8px" aria-label="Position ${i+1}">`).join('')}
+    <label class="lbl">Question (private to you, never shared)</label>
+    <input type="text" id="fQuestion" value="${esc(F.question)}" placeholder="e.g. What should I understand about this situation?">
+    ${flowTimerHTML()}
+    <div class="row" style="margin-top:14px"><button class="btn gold" data-act="begin-draw">Start the spread</button><button class="btn ghost" data-act="cancel-flow">Cancel</button></div></div>`;
+  }
+  else if(F.step==='card'){
+    const i=F.idx,c=BYID[F.cards[i]],opened=F.opened[i];
+    const pos=F.count>1?`<div class="stepnote">Card ${i+1} of ${F.count} · position: <span class="poschip">${esc(F.positions[i])}</span></div>`:'<div class="stepnote">The first draw is the answer. No redraws.</div>';
+    h=`<div class="panel">${stepperHTML()}${pos}${cardAreaHTML(i)}
+    ${!opened?`<label class="lbl">Your three words — before the cheat sheet</label>
+    <div class="wordrow">${[0,1,2].map(k=>`<input type="text" data-word="${k}" maxlength="24" value="${esc(F.words[i][k])}" placeholder="${['word 1','word 2','word 3'][k]}" aria-label="Word ${k+1}">`).join('')}</div>
+    <div class="hintline">Describe the picture: figure · action · mood. One word per box is perfect.</div>
+    ${coachHTML()}
+    <button class="btn gold block" id="revealBtn" data-act="reveal" ${wordsOK(i)?'':'disabled'}>Show the line</button>
+    <p class="stepnote">The line opens only after three words.</p>`
+    :`<div class="row" style="justify-content:center;margin:2px 0 8px">${F.words[i].map(w=>`<span class="poschip" style="color:var(--gold);border-color:var(--gold2)">${esc(w)}</span>`).join('')}<span class="hintline" style="margin-left:6px">← your three words</span></div>
+    <div class="guideline">\u201C${esc(c.line)}\u201D</div>
+    ${coachHTML()}
+    ${F.count===1?`<label class="lbl">Overlap — how many of your ideas matched the line</label>
+    <div class="ovrow">${[0,1,2,3].map(n=>`<button class="ovbtn ${F.overlap===n?'sel':''}" data-act="overlap" data-n="${n}"><b>${n}</b><span>${['miss','one','two','all three'][n]}</span></button>`).join('')}</div>
+    <div class="hintline">Synonyms count. This number is your calibration curve — not a grade.</div>`:''}
+    ${F.mode==='scary'?`<label class="lbl">Why did this card scare you?</label><textarea id="fFear" placeholder="One or two sentences">${esc(F.fearNote)}</textarea>`:''}
+    ${F.mode==='friend'?`<label class="check ${F.explained?'on':''}"><input type="checkbox" id="fExplained" ${F.explained?'checked':''}><span>I explained the card out loud, like to a friend</span></label>
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="soft-timer">Soft 60-second timer</button><span class="timer" id="friendTimer"></span></div>`:''}
+    ${F.count>1?`<button class="btn gold block" data-act="next-card">${F.idx<F.count-1?'Next card':'To the sentence'}</button>`:''}`}
+    ${F.count===1?`<label class="check ${F.storm?'on':''}" style="margin-top:12px"><input type="checkbox" id="fStorm" ${F.storm?'checked':''}><span>This was a <b>storm</b>: upset, rushed, wanted a specific answer. Excluded from stats.</span></label>
+    ${flowTimerHTML()}
+    <div class="row" style="margin-top:14px"><button class="btn gold" data-act="save-reading" id="saveBtn" ${canSave()?'':'disabled'}>Save as is</button><button class="btn ghost" data-act="cancel-flow">Cancel</button></div>`:''}
+    </div>`;
+  }
+  else if(F.step==='phrase'){
+    const clN=F.flags.filter(Boolean).length;
+    const list=MODE_STEPS[F.mode]||MODE_STEPS.one;
+    const clNow=/Checklist|Save/.test(list[stepIdx(list)]);
+    h=`<div class="panel">${stepperHTML()}<div class="kicker">One sentence</div>
+    <h3 style="margin:6px 0">Assemble meaning, not a list of meanings</h3>
+    <div class="recap">${F.cards.map((id,i)=>{const c=BYID[id];return `<div class="rc"><div class="mini" data-vis="${id}"></div><div class="rw"><span class="poschip">${esc(F.positions[i])}</span><br><b>${esc(c.name)}</b> · ${esc(F.words[i].join(', '))}<br><span class="faint">\u201C${esc(c.line)}\u201D</span></div></div>`;}).join('')}</div>
+    <label class="lbl">One sentence · ${FORMULA[F.mode]||FORMULA.free}</label>
+    <textarea id="fSentence" placeholder="${esc(FORMULA[F.mode]||'')}">${esc(F.sentence)}</textarea>
+    <div class="hintline" id="sentTip"></div>
+    ${!clNow?coachHTML():''}
+    ${F.mode==='cross'?`<label class="lbl">What is the difference between card 2 (\u201Cdon\u2019t do\u201D) and card 3 (\u201Cdo\u201D)?</label><textarea id="fDiff" placeholder="Similar cards — different actions. Name the difference.">${esc(F.diff23)}</textarea>`:''}
+    <label class="lbl">Sentence quality checklist · <span id="clCount">${clN}/4</span></label>
+    ${clNow?coachHTML():''}
+    ${['I read each card in its position, not \u201Cin general\u201D','The sentence has a connector: \u201Cbut\u201D, \u201Cso\u201D, \u201Cbecause\u201D','I named the theme: suit / major / repeat','If there is a contradiction — I named it, didn\u2019t smooth it over'].map((t,i)=>`<label class="check ${F.flags[i]?'on':''}" style="margin-bottom:7px"><input type="checkbox" data-flag="${i}" ${F.flags[i]?'checked':''}><span>${t}</span></label>`).join('')}
+    <label class="check ${F.storm?'on':''}"><input type="checkbox" id="fStorm" ${F.storm?'checked':''}><span>This was a <b>storm</b> — excluded from stats.</span></label>
+    ${flowTimerHTML()}
+    <div class="row" style="margin-top:14px"><button class="btn gold" data-act="save-reading" id="saveBtn" ${canSave()?'':'disabled'}>Save as is</button><button class="btn ghost" data-act="cancel-flow">Cancel</button></div></div>`;
+  }
+  el.innerHTML=h;
+  paintMinis(el);
+  if(F.step==='card'&&F.cards[F.idx])paintCard(F.idx);
+  if(F.step==='phrase')sentTipUpdate();
+  if(DB.profile.settings.timer&&F.startTs){timerInt=setInterval(()=>{const t=$('#softTimer');if(!t){clearInterval(timerInt);return;}const s=Math.floor((Date.now()-F.startTs)/1000);t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},1000);}
+  el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function sentTipUpdate(){
+  const tip=$('#sentTip'),ta=$('#fSentence');if(!tip||!ta)return;
+  const v=ta.value.trim();
+  if(!v){tip.textContent='';return;}
+  tip.textContent=/\b(but|so|because|therefore|however|while|and yet|which means)\b/i.test(v)?'Good — the cards are linked, not listed.':'Tip: add a connector (but / so / because) so the cards talk to each other.';
+}
+function canSave(){
+  if(!F)return false;
+  if(F.step==='card'&&F.count===1){return wordsOK(0)&&(!F.opened[0]||F.overlap!=null);}
+  if(F.step==='phrase'){const need=F.mode!=='free';return !need||F.sentence.trim().length>0;}
+  return false;
+}
+function refreshSaveBtn(){const b=$('#saveBtn');if(b)b.disabled=!canSave();const r=$('#revealBtn');if(r)r.disabled=!wordsOK(F.idx);}
+function coachFor(r){
+  if(r.storm)return 'Storm reads stay out of every average — marking them honestly <b>is</b> the skill. When you\u2019re calmer, run the Calibration task and compare.';
+  if(!r.lineOpened)return 'Blind read saved. Your three words are the baseline and the line stays unopened — this counts toward \u201CDidn\u2019t peek\u201D. Next time, open it and score overlap to start your calibration curve.';
+  if(r.overlap===0)return '0 overlap is data, not a miss: your first read differs from the guide\u2019s wording. That gap is exactly what this trainer measures — watch it shrink over ~10 reads.';
+  if(r.overlap===3)return 'Full match — your vocabulary is aligning with the guide. Keep it honest: try the next read blind (task \u201CBlind\u201D) so the match stays meaningful.';
+  if(r.overlap!=null)return 'Overlap '+r.overlap+' — partial match. Check which of your words missed: was it a mood, an action, or a direction? That tells you what to look at first next draw.';
+  const cl=r.checklist||0;
+  if(cl>=4)return 'Clean sentence: positioned, linked, themed, honest about contradictions. This is the target quality for every multi-card read.';
+  if(cl<=1)return 'The sentence was saved, but the checklist is low. Next time: one connector (but/so/because) and name the theme — that alone usually lifts you to 2–3.';
+  return 'Checklist '+cl+'/4. The usual next step is #4: if two cards pulled in different directions, say so out loud in the sentence.';
+}
+function renderPostSave(r){
+  const s=stats(),tr=trend7();
+  const arrow=tr.dir==='up'?'↑':tr.dir==='down'?'↓':'→';
+  const names=r.cards.map(id=>BYID[id].name).join(' · ');
+  const wordsAll=r.words.map(ws=>ws.join(', ')).join('  ·  ');
+  $('#flow').innerHTML=`<div class="panel postsave">
+   <div class="stepper">${(MODE_STEPS[r.mode]||MODE_STEPS.one).map(x=>`<span class="stp done"><i>✓</i>${x}</span>`).join('')}</div>
+   <div class="big" style="font-family:var(--serif);font-size:24px">Saved ✓</div>
+   <p class="small muted" style="margin:6px 0">${esc(names)}${r.overlap!=null?' · overlap '+r.overlap+'/3':''}${r.checklist!=null?' · checklist '+r.checklist+'/4':''}${r.storm?' · <span class="badge storm">storm — out of stats</span>':''}</p>
+   <div class="row" style="margin:8px 0 0"><span class="poschip" style="color:var(--gold);border-color:var(--gold2)">${esc(wordsAll)}</span><span class="hintline">← your words vs the guide line</span></div>
+   <div class="coach"><span class="ck">✦ Coach · debrief</span>${coachFor(r)}</div>
+   <div class="row" style="margin:10px 0">
+     <div class="metric" style="flex:1"><b>${s.streak}</b><span>day streak</span></div>
+     <div class="metric" style="flex:1"><b>${s.total}</b><span>readings</span></div>
+     <div class="metric" style="flex:1"><b>${s.ov7||'—'} <span class="trend ${tr.dir}">${arrow}</span></b><span>overlap 7 d</span></div>
+   </div>
+   <div class="row">
+     <button class="btn gold" data-act="again" data-mode="${r.mode}">New reading</button>
+     <button class="btn" data-act="goto-tasks">Today\u2019s tasks</button>
+     <button class="btn ghost" data-act="goto-progress">See progress</button>
+   </div></div>`;
+}
+function saveReading(){
+  if(!canSave())return;
+  const multi=F.count>1;
+  const r={id:uid(),ts:Date.now(),date:todayISO(),mode:F.mode,positions:F.positions.slice(0,F.count),
+    cards:F.cards.slice(0,F.count),words:F.words.map(w=>w.map(x=>x.trim())),
+    overlap:F.count===1?F.overlap:null,checklist:multi?F.flags.filter(Boolean).length:null,flags:multi?F.flags.slice():null,
+    sentence:F.sentence.trim(),diff23:F.diff23.trim(),storm:F.storm,lineOpened:F.opened.some(Boolean),
+    fearNote:F.fearNote.trim(),explained:F.explained,question:F.question.trim(),
+    durationSec:Math.round((Date.now()-F.startTs)/1000),taskId:F.taskId,delayedCheck:null};
+  DB.readings.push(r);afterReading(r);
+  F=null;clearInterval(timerInt);lastR=r;
+  renderPostSave(r);renderTrain();
+}
+
+/* ============ train tab ============ */
+function renderTrain(){
+  ensureToday();
+  const s=stats(),tr=trend7(),u=unlocks();
+  const arrow=tr.dir==='up'?'↑':tr.dir==='down'?'↓':'→';
+  const tasks=DB.dailyTasks.filter(t=>t.date===todayISO());
+  const doneN=tasks.filter(t=>t.done).length;
+  $('#streakChip').textContent='⌛ '+s.streak+' d';
+  const nextI=Math.min(DB.profile.rank+1,5);
+  const miss=DB.profile.rank<5?missingFor(nextI,s):[];
+  const undone=tasks.find(t=>!t.done);
+  $('#nowArea').innerHTML=`<div class="panel nowcard">
+    <div class="crest">${RANKS[DB.profile.rank].glyph}</div>
+    <div class="nk"><b>${RANKS[DB.profile.rank].name}</b>
+      <p>today: ${doneN}/${tasks.length||0} tasks ${tasks.map(t=>t.done?'●':'○').join('')} · best streak ${s.best}</p>
+      <p>overlap 7 d: <span class="trend ${tr.dir}">${s.ov7||'—'} ${arrow}</span> · checklist 7 d: ${s.cl7||'—'}</p></div>
+    <div class="nums">
+      <div><b>${s.total}</b><span>readings</span></div>
+      <div><b>${s.days}</b><span>days</span></div>
+      <div><b>${DB.profile.xp}</b><span>xp</span></div>
+    </div>
+    <div class="nowgoal" style="grid-column:1/-1">
+      ${DB.profile.rank<5?`Next rank <b>${RANKS[nextI].name}</b>: ${miss.slice(0,3).join(' · ')||'all conditions met'}. `:''}
+      ${!u.two?`Two cards unlocks at <b>${s.total}/5</b> readings. `:''}
+      ${u.two&&!u.three?`Three cards unlocks at <b>${s.total}/15</b> readings. `:''}
+      ${undone?`Do now: <b>${(TASKS[undone.taskId]||{name:'Practice'}).name}</b> (~${(TASKS[undone.taskId]||{mins:5}).mins} min).`:'All today\u2019s tasks done — anything extra is bonus practice.'}
+    </div></div>`;
+  const el=delayedEligible();
+  $('#delayBanner').innerHTML=el.length?`<div class="banner"><span style="font-size:22px;color:var(--gold)">⏳</span><div class="bt">A reading from <b>${fmtD(el[0].ts)}</b> is older than 14 days. Come back to it: what showed up? This is the only objective metric here.</div><button class="btn sm gold" data-act="delay-check" data-id="${el[0].id}">Check</button></div>`:'';
+  $('#todayTasks').innerHTML=`<div class="kicker" style="margin-bottom:8px">Today\u2019s tasks · ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})}</div>`+
+    tasks.map(t=>{const m=TASKS[t.taskId]||{name:'Practice',mins:5,desc:'Free reading'};return `<div class="task ${t.done?'done':''}"><div class="tm"><b>${m.name}</b><p>${m.desc}</p></div><span class="mins">${t.done?'✓ done':'~'+m.mins+' min'}</span>${t.done?'':`<button class="btn sm gold" data-act="start-task" data-id="${t.taskId}">Start</button>`}</div>`;}).join('');
+  const modes=[['one','One card','base · 3 words → line',true,''],
+   ['two','Two cards','relationship · one sentence',u.two,'needs 5 readings'],
+   ['three','Three cards','story · the formula',u.three,'needs 15 readings'],
+   ['cross','Cross','4 cards · the 2↔3 difference',u.cross,'rank \u201CInterpreter\u201D'],
+   ['free','Free reading','your own positions',u.free,'rank \u201CGuide\u201D']];
+  $('#modeArea').innerHTML=`<h2>Modes</h2><div class="modegrid">${modes.map(m=>`<button class="modebtn" data-act="start-mode" data-mode="${m[0]}" ${m[3]?'':'disabled'}><b>${m[1]}</b><span>${m[3]?m[2]:'<span class="lock">🔒 '+m[4]+'</span>'}</span></button>`).join('')}</div>`;
+  $('#loopHelp').innerHTML=(!F&&!lastR)?`<details class="panel soft"><summary style="cursor:pointer;font-weight:700">New here? The loop in 20 seconds</summary>
+   <div class="small muted" style="margin-top:10px">1) Draw a card. 2) Write three words from what you <b>see</b> — the name and the line stay hidden until you do. 3) Open the line. 4) Score overlap 0–3 honestly (synonyms count). 5) Save as is — no redraws, ever. The stepper on top of every screen shows where you are and how many steps are left; the coach box under it says exactly what to write. Progress = your 7-day overlap drifting up, checklist scores rising, and streak days. A 0 or a storm mark is data, not a mistake.</div></details>`:'';
+  if(!F&&!lastR)$('#flow').innerHTML='';
+}
+
+/* ============ journal ============ */
+const jF={mode:'all',ov:'all',storm:'hide',from:'',to:'',q:''};
+function renderJournal(){
+  $('#jFilters').innerHTML=`
+   <select data-jf="mode"><option value="all">All modes</option>${[['one','1 card'],['two','2 cards'],['three','3 cards'],['cross','Cross'],['free','Free'],['scary','Scary'],['suit','Suit'],['friend','To a friend']].map(m=>`<option value="${m[0]}" ${jF.mode===m[0]?'selected':''}>${m[1]}</option>`).join('')}</select>
+   <select data-jf="ov"><option value="all">Any overlap</option>${[0,1,2,3].map(n=>`<option value="${n}" ${jF.ov==String(n)?'selected':''}>overlap ${n}</option>`).join('')}</select>
+   <select data-jf="storm"><option value="hide" ${jF.storm==='hide'?'selected':''}>No storm</option><option value="all" ${jF.storm==='all'?'selected':''}>All</option><option value="only" ${jF.storm==='only'?'selected':''}>Storm only</option></select>
+   <input type="date" data-jf="from" value="${jF.from}" aria-label="From date">
+   <input type="date" data-jf="to" value="${jF.to}" aria-label="To date">
+   <input type="text" data-jf="q" value="${esc(jF.q)}" placeholder="Search: words, cards, sentence">`;
+  let rs=DB.readings.slice().sort((a,b)=>b.ts-a.ts);
+  if(jF.mode!=='all')rs=rs.filter(r=>r.mode===jF.mode);
+  if(jF.ov!=='all')rs=rs.filter(r=>r.overlap===+jF.ov);
+  if(jF.storm==='hide')rs=rs.filter(r=>!r.storm);if(jF.storm==='only')rs=rs.filter(r=>r.storm);
+  if(jF.from)rs=rs.filter(r=>r.date>=jF.from);if(jF.to)rs=rs.filter(r=>r.date<=jF.to);
+  if(jF.q){const q=jF.q.toLowerCase();rs=rs.filter(r=>r.cards.some(id=>(BYID[id].name).toLowerCase().includes(q))||r.words.flat().join(' ').toLowerCase().includes(q)||(r.sentence||'').toLowerCase().includes(q));}
+  $('#jCount').textContent=rs.length+' readings';
+  $('#jList').innerHTML=rs.length?rs.map(r=>{
+    const names=r.cards.map(id=>BYID[id]?BYID[id].name:id).join(' · ');
+    const elig=!r.delayedCheck&&daysAgo(r.ts)>=14&&!r.storm;
+    return `<details class="read"><summary><span class="dt">${fmtD(r.ts)}</span><span class="badge">${r.cards.length} card${r.cards.length>1?'s':''}</span>${r.overlap!=null?`<span class="badge ov">overlap ${r.overlap}</span>`:''}${r.checklist!=null?`<span class="badge cl">check ${r.checklist}/4</span>`:''}${r.storm?'<span class="badge storm">storm</span>':''}${r.delayedCheck?`<span class="badge ok">${{yes:'showed up',part:'partly',no:'no'}[r.delayedCheck.status]}</span>`:''}<span class="small muted" style="flex:1;min-width:120px">${esc(names)}</span></summary>
+    <div class="body">
+    <div class="jcards">${r.cards.map(id=>`<div class="mini" data-vis="${id}"></div>`).join('')}</div>
+    <div class="small muted" style="margin:6px 0">${r.positions.map((p,i)=>`<span class="poschip">${esc(p)}</span> ${esc(BYID[r.cards[i]]?BYID[r.cards[i]].name:'')} — \u201C${esc((r.words[i]||[]).join(', '))}\u201D`).join('<br>')}</div>
+    ${r.sentence?`<p class="serif" style="margin:8px 0">\u201C${esc(r.sentence)}\u201D</p>`:''}
+    ${r.diff23?`<p class="small"><b>The 2↔3 difference:</b> ${esc(r.diff23)}</p>`:''}
+    ${r.fearNote?`<p class="small"><b>Why it scared:</b> ${esc(r.fearNote)}</p>`:''}
+    ${r.question?`<p class="small faint">Question (private): ${esc(r.question)}</p>`:''}
+    ${r.delayedCheck?`<p class="small" style="color:var(--green);margin-top:8px">Delayed check (${r.delayedCheck.ageDays} d): ${{yes:'showed up',part:'partly',no:'did not show up'}[r.delayedCheck.status]}${r.delayedCheck.fact?' — '+esc(r.delayedCheck.fact):''}</p>`:''}
+    ${elig?`<button class="btn sm" style="margin-top:10px" data-act="delay-check" data-id="${r.id}">⏳ Delayed check</button>`:''}
+    </div></details>`;}).join(''):'<div class="panel soft small muted">Nothing here yet. Do your first reading in the Practice tab — it lands here with cards, words, overlap and sentence.</div>';
+  paintMinis($('#jList'));
+}
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.read'))paintMinis(e.target);},true);
+
+/* ============ progress tab ============ */
+function sparkSVG(){
+  const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const iso=isoOf(d.getTime());
+    const rs=active().filter(r=>r.date===iso&&r.overlap!=null);days.push(rs.length?avg(rs.map(r=>r.overlap)):null);}
+  const W=320,H=70,pad=8;let pts=[];days.forEach((v,i)=>{if(v!=null)pts.push([pad+i*(W-2*pad)/13,H-pad-(v/3)*(H-2*pad)]);});
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="var(--line)" stroke-width="1"/><line x1="${pad}" y1="${pad}" x2="${W-pad}" y2="${pad}" stroke="var(--line2)" stroke-width="1" stroke-dasharray="3 4"/>${pts.length>1?`<path d="${line}" fill="none" stroke="var(--gold2)" stroke-width="2.5" stroke-linecap="round"/>`:''}${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--gold)"/>`).join('')}</svg>`;
+}
+function coachNextHTML(){
+  const s=stats();const tips=[];
+  if(s.total&&s.ov30<1.5)tips.push('Your overlap is '+(s.ov30||0)+' — run more <b>Blind</b> tasks: three words with zero hints is what moves calibration.');
+  if(s.multi>=3&&s.cl30<2.5)tips.push('Your sentences score '+(s.cl30||0)+'/4 — practice <b>Two cards</b>: one connector (but/so/because) and name the theme.');
+  if(s.cross===0&&unlocks().cross)tips.push('You haven\u2019t tried the <b>Cross</b> yet — the 2↔3 difference field is the strongest skill in this trainer.');
+  if(delayedEligible().length)tips.push('<b>'+delayedEligible().length+'</b> old reading(s) wait for a delayed check — the only objective metric here.');
+  if(!tips.length)tips.push('You\u2019re on track. Keep the loop: draw → three words → line → overlap → save. Consistency beats intensity.');
+  return `<div class="coach"><span class="ck">✦ Coach · what to work on</span>${tips.join(' ')}</div>`;
+}
+function renderProgress(){
+  const s=stats();
+  $('#coachNext').innerHTML=coachNextHTML();
+  $('#metrics').innerHTML=`<div class="grid3" style="margin-bottom:14px">
+   ${[['⌛ '+s.streak,'streak now'],['🏔 '+s.best,'best streak'],['📖 '+s.total,'readings'],['✦ '+s.days,'practice days'],['◐ '+(s.ov7||'—'),'overlap 7 d'],['◑ '+(s.ov30||'—'),'overlap 30 d'],['✓ '+(s.cl7||'—'),'checklist 7 d'],['✓ '+(s.cl30||'—'),'checklist 30 d'],['⏳ '+s.conf,'confirmations']].map(m=>`<div class="metric"><b>${m[0]}</b><span>${m[1]}</span></div>`).join('')}</div>
+   <p class="small faint">Storm readings are excluded from every average. Sentences assembled: ${s.sentences} · Crosses: ${s.cross} · XP: ${DB.profile.xp}</p>`;
+  const wk=within(active(),7);
+  $('#weekly').innerHTML=`<div class="kicker">Weekly review</div><h3 style="margin:6px 0">Last 7 days: ${wk.length} readings · overlap ${r1(avg(wk.filter(r=>r.overlap!=null).map(r=>r.overlap)))||'—'} · checklist ${r1(avg(wk.filter(r=>r.checklist!=null).map(r=>r.checklist)))||'—'}</h3>${sparkSVG()}<p class="quote" style="margin-top:8px">\u201C${QUOTES[new Date().getDay()%QUOTES.length]}\u201D</p><button class="btn sm" style="margin-top:10px" data-act="share-week">Share the report</button>`;
+  $('#ranks').innerHTML=RANKS.map((r,i)=>{const got=DB.profile.rank>=i,now=DB.profile.rank===i;
+    const miss=now?missingFor(i+1<=5?i+1:5,s):[];
+    return `<div class="rankrow ${got?'got':''} ${now?'now':''}"><div class="crest">${r.glyph}</div><div class="ri"><b>${r.name}</b> ${now?'<span class="badge ov">current</span>':''}<p>${r.cond}</p>${now&&i<5&&miss.length?`<p class="hintline">to next: ${miss.slice(0,3).join(' · ')}</p>`:''}</div>${got?'<span style="color:var(--gold)">✓</span>':''}</div>`;}).join('');
+  const el=delayedEligible();
+  $('#delayList').innerHTML=el.length?el.slice(0,6).map(r=>`<div class="task"><div class="tm"><b>${fmtD(r.ts)}</b><p>${esc(r.cards.map(id=>BYID[id].name).join(' · '))} · ${daysAgo(r.ts)} days ago</p></div><button class="btn sm" data-act="delay-check" data-id="${r.id}">What showed up?</button></div>`).join(''):'<div class="panel soft small muted">No readings older than 14 days are waiting for a check. When one ages in, it appears here and on the Practice tab.</div>';
+  $('#achGrid').innerHTML=ACH.map(a=>{const ts=DB.profile.achievements[a.id];return `<div class="ach ${ts?'got':''}"><div class="ic">${a.ic}</div><b>${a.name}</b><p>${a.desc}</p>${ts?`<div class="dt">${fmtD(ts)}</div>`:'<div class="dt" style="color:var(--faint)">locked</div>'}</div>`;}).join('');
+}
+
+/* ============ delayed check ============ */
+function openDelay(id){
+  const r=DB.readings.find(x=>x.id===id);if(!r)return;
+  openModal(`<div class="kicker">Delayed check · ${daysAgo(r.ts)} days later</div>
+  <h2 style="margin:8px 0">Reading from ${fmtD(r.ts)}</h2>
+  <div class="jcards">${r.cards.map(cid=>`<div class="mini" data-vis="${cid}"></div>`).join('')}</div>
+  <p class="small muted">${r.cards.map((cid,i)=>`<span class="poschip">${esc(r.positions[i])}</span> ${esc(BYID[cid].name)}`).join('<br>')}</p>
+  ${r.sentence?`<p class="serif" style="margin:10px 0">\u201C${esc(r.sentence)}\u201D</p>`:''}
+  <label class="lbl">What showed up?</label>
+  <div class="row" id="dcStatus">${[['yes','Showed up'],['part','Partly'],['no','No']].map(s=>`<button class="btn" data-act="dc-status" data-s="${s[0]}">${s[1]}</button>`).join('')}</div>
+  <label class="lbl">One fact (what exactly happened)</label>
+  <textarea id="dcFact" placeholder="One concrete observation"></textarea>
+  <div class="row" style="margin-top:14px"><button class="btn gold" data-act="dc-save" data-id="${id}" id="dcSave" disabled>Save the check</button><button class="btn ghost" data-act="close-modal">Later</button></div>`);
+  window._dcStatus=null;
+}
+function saveDelay(id){
+  const r=DB.readings.find(x=>x.id===id);if(!r||!window._dcStatus)return;
+  r.delayedCheck={status:window._dcStatus,fact:$('#dcFact').value.trim(),ts:Date.now(),ageDays:daysAgo(r.ts)};
+  DB.profile.xp+=15;
+  if(!completeTask('t_return')&&!DB.dailyTasks.some(t=>t.date===todayISO()&&t.done)){DB.dailyTasks.push({date:todayISO(),taskId:'practice',done:true});markPractice();}
+  evalRank();evalAch();save();closeModal();toast('Check saved. This is what calibration looks like.');renderAll();
+}
+
+/* ============ sharing (canvas) ============ */
+const NIGHT={bg1:'#0b0f30',bg2:'#170f3a',ink:'#ece9fb',muted:'#a9a6c9',faint:'#7d7aa3',gold:'#e9b949',gold2:'#f6d488',mag:'#ef6fb7',violet:'#8b7cf7',line:'#2a3163'};
+function wrapText(ctx,text,x,y,maxW,lh){const words=text.split(' ');let line='',yy=y;for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,yy);line=w;yy+=lh;}else line=t;}if(line)ctx.fillText(line,x,yy);return yy;}
+async function svgToImage(svg){const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);const im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=url;});return{im,url};}
+async function drawShare(canvas,type,H,payload){
+  const W=1080;canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');
+  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);}catch(e){}
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,NIGHT.bg1);g.addColorStop(1,NIGHT.bg2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const aur=(x,y,r,col)=>{const rg=ctx.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,col);rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);};
+  aur(W*.15,H*.12,W*.5,'rgba(109,93,246,.35)');aur(W*.9,H*.25,W*.4,'rgba(239,111,183,.22)');aur(W*.8,H*.9,W*.45,'rgba(233,185,73,.16)');
+  const rr=rng(hashStr(type+H));for(let i=0;i<130;i++){ctx.beginPath();ctx.arc(rr()*W,rr()*H,.6+rr()*1.8,0,7);ctx.fillStyle=i%9===0?'rgba(246,212,136,'+(.3+rr()*.6)+')':'rgba(207,208,238,'+(.2+rr()*.5)+')';ctx.fill();}
+  ctx.textAlign='center';
+  ctx.fillStyle=NIGHT.gold;ctx.font='700 30px Outfit, sans-serif';try{ctx.letterSpacing='8px';}catch(e){}
+  ctx.fillText('POCKET TAROT TRAINER',W/2,110);try{ctx.letterSpacing='0px';}catch(e){}
+  const crest=(y,glyph)=>{ctx.beginPath();ctx.arc(W/2,y,150,0,7);ctx.strokeStyle=NIGHT.gold;ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.arc(W/2,y,132,0,7);ctx.strokeStyle='rgba(233,185,73,.35)';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=NIGHT.gold2;ctx.font='650 130px Fraunces, Georgia, serif';ctx.fillText(glyph,W/2,y+46);};
+  const footer=()=>{ctx.strokeStyle=NIGHT.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(90,H-120);ctx.lineTo(W-90,H-120);ctx.stroke();ctx.fillStyle=NIGHT.gold2;ctx.font='600 30px Outfit, sans-serif';ctx.fillText('@TheNatalCompass · thenatalcompass.etsy.com',W/2,H-64);};
+  const metric=(x,y,val,lbl)=>{ctx.fillStyle=NIGHT.gold2;ctx.font='650 76px Fraunces, Georgia, serif';ctx.fillText(String(val),x,y);ctx.fillStyle=NIGHT.faint;ctx.font='600 26px Outfit, sans-serif';ctx.fillText(lbl,x,y+44);};
+  const s=stats();
+  if(type==='rank'){const r=RANKS[DB.profile.rank];const cy=H*.32;
+    crest(cy,r.glyph);
+    ctx.fillStyle=NIGHT.gold2;ctx.font='650 96px Fraunces, Georgia, serif';ctx.fillText(r.name,W/2,cy+250);
+    ctx.fillStyle=NIGHT.muted;ctx.font='400 32px Outfit, sans-serif';ctx.fillText(new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),W/2,cy+310);
+    const my=cy+470;metric(W*.22,my,s.days,'practice days');metric(W*.5,my,s.total,'readings');metric(W*.78,my,s.ov30||'—','overlap 30 d');
+    ctx.fillStyle=NIGHT.mag;ctx.font='italic 500 40px Fraunces, Georgia, serif';wrapText(ctx,'\u201C'+QUOTES[DB.profile.rank%QUOTES.length]+'\u201D',W/2,my+170,W-220,52);
+  }else if(type==='ach'){const a=payload.ach;const cy=H*.3;
+    crest(cy,a.ic);
+    ctx.fillStyle=NIGHT.gold2;ctx.font='650 84px Fraunces, Georgia, serif';wrapText(ctx,a.name,W/2,cy+240,W-200,96);
+    ctx.fillStyle=NIGHT.muted;ctx.font='400 34px Outfit, sans-serif';ctx.fillText(a.desc,W/2,cy+330);
+    ctx.fillStyle=NIGHT.faint;ctx.font='400 28px Outfit, sans-serif';ctx.fillText(fmtD(DB.profile.achievements[a.id]||Date.now()),W/2,cy+384);
+    ctx.fillStyle=NIGHT.mag;ctx.font='italic 500 40px Fraunces, Georgia, serif';wrapText(ctx,'\u201C'+QUOTES[2]+'\u201D',W/2,cy+500,W-220,52);
+  }else if(type==='week'){const cy=H*.26;
+    ctx.fillStyle=NIGHT.gold2;ctx.font='650 88px Fraunces, Georgia, serif';ctx.fillText('Weekly report',W/2,cy);
+    const wk=within(active(),7);const wov=r1(avg(wk.filter(r=>r.overlap!=null).map(r=>r.overlap)))||'—';const wcl=r1(avg(wk.filter(r=>r.checklist!=null).map(r=>r.checklist)))||'—';
+    const my=cy+150;metric(W*.28,my,wk.length,'readings');metric(W*.72,my,s.streak,'streak');metric(W*.28,my+170,wov,'overlap');metric(W*.72,my+170,wcl,'checklist');
+    const gx=140,gy=my+300,gw=W-280,gh=180;
+    ctx.strokeStyle=NIGHT.line;ctx.lineWidth=2;ctx.strokeRect(gx,gy,gw,gh);
+    const days=[];for(let i=13;i>=0;i--){const iso=isoOf(Date.now()-i*86400000);const rs=active().filter(r=>r.date===iso&&r.overlap!=null);days.push(rs.length?avg(rs.map(r=>r.overlap)):null);}
+    ctx.beginPath();let started=false;days.forEach((v,i)=>{if(v==null)return;const x=gx+10+i*(gw-20)/13,y=gy+gh-14-(v/3)*(gh-28);if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);});
+    ctx.strokeStyle=NIGHT.gold2;ctx.lineWidth=4;ctx.stroke();
+    days.forEach((v,i)=>{if(v==null)return;const x=gx+10+i*(gw-20)/13,y=gy+gh-14-(v/3)*(gh-28);ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fillStyle=NIGHT.gold;ctx.fill();});
+    ctx.fillStyle=NIGHT.faint;ctx.font='400 24px Outfit, sans-serif';ctx.fillText('overlap · last 14 days',W/2,gy+gh+44);
+    ctx.fillStyle=NIGHT.mag;ctx.font='italic 500 38px Fraunces, Georgia, serif';wrapText(ctx,'\u201C'+QUOTES[0]+'\u201D',W/2,gy+gh+120,W-220,50);
+  }else if(type==='cross'){const r=payload.reading;const cy=H*.16;
+    ctx.fillStyle=NIGHT.gold2;ctx.font='650 84px Fraunces, Georgia, serif';ctx.fillText('My Cross',W/2,cy);
+    ctx.fillStyle=NIGHT.faint;ctx.font='400 30px Outfit, sans-serif';ctx.fillText(fmtD(r.ts)+' · no question, no personal data',W/2,cy+56);
+    const cw=225,ch=375,gap=22,total=4*cw+3*gap,x0=(W-total)/2,yy=cy+110;
+    for(let i=0;i<4;i++){const c=BYID[r.cards[i]];const x=x0+i*(cw+gap);
+      let drew=false;
+      if(location.protocol!=='file:'){const u=imgCache[c.id]||await deckImage(c);
+        if(u){try{const im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=u;});
+          ctx.save();ctx.beginPath();ctx.roundRect(x,yy,cw,ch,14);ctx.clip();ctx.drawImage(im,x,yy,cw,ch);ctx.restore();drew=true;}catch(e){}}}
+      if(!drew){const{im,url}=await svgToImage(cardSVG(c,true));
+        ctx.save();ctx.beginPath();ctx.roundRect(x,yy,cw,ch,14);ctx.clip();ctx.drawImage(im,x,yy,cw,ch);ctx.restore();URL.revokeObjectURL(url);}
+      ctx.strokeStyle=NIGHT.gold;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,yy,cw,ch,14);ctx.stroke();
+      ctx.fillStyle=NIGHT.violet;ctx.font='700 24px Outfit, sans-serif';ctx.fillText(r.positions[i],x+cw/2,yy+ch+40);
+      ctx.fillStyle=NIGHT.muted;ctx.font='400 22px Outfit, sans-serif';wrapText(ctx,c.name,x+cw/2,yy+ch+72,cw-8,26);}
+    let qy=yy+ch+150;
+    if(payload.showSentence&&r.sentence){ctx.fillStyle=NIGHT.ink;ctx.font='italic 500 42px Fraunces, Georgia, serif';qy=wrapText(ctx,'\u201C'+r.sentence+'\u201D',W/2,qy,W-200,56)+70;}
+    ctx.fillStyle=NIGHT.mag;ctx.font='italic 500 36px Fraunces, Georgia, serif';wrapText(ctx,'\u201C'+QUOTES[3]+'\u201D',W/2,Math.min(qy,H-220),W-220,48);
+  }
+  footer();
+}
+let shareState=null;
+async function openShare(type,payload){
+  shareState={type,H:1350,payload:payload||{}};
+  let picker='';
+  if(type==='ach'){const got=ACH.filter(a=>DB.profile.achievements[a.id]);if(!got.length){toast('No unlocked achievements yet');return;}
+    shareState.payload.ach=got[0];
+    picker=`<label class="lbl">Achievement</label><select id="shPick">${got.map(a=>`<option value="${a.id}">${a.ic} ${a.name}</option>`).join('')}</select>`;}
+  if(type==='cross'){const cs=active().filter(r=>r.mode==='cross');if(!cs.length){toast('Assemble at least one Cross first');return;}
+    shareState.payload.reading=cs[cs.length-1];shareState.payload.showSentence=false;
+    picker=`<label class="lbl">Cross</label><select id="shPick">${cs.slice().reverse().map(r=>`<option value="${r.id}">${fmtD(r.ts)} · ${r.cards.map(id=>BYID[id].name).join(' · ')}</option>`).join('')}</select>
+    <label class="check" style="margin-top:10px"><input type="checkbox" id="shSentence"><span>Show my sentence on the card (hidden by default)</span></label>`;}
+  openModal(`<div class="kicker">Instagram card</div><h2 style="margin:8px 0">${{rank:'Rank',ach:'Achievement',week:'Weekly report',cross:'My Cross'}[type]}</h2>
+  ${picker}<div style="height:12px"></div><canvas id="shareCanvas"></canvas>
+  <div class="row" style="margin-top:14px"><button class="btn gold" data-act="sh-download">Download PNG</button><button class="btn" data-act="sh-story">Story 1080×1920</button><button class="btn" data-act="sh-post">Post 1080×1350</button><button class="btn ghost" data-act="sh-caption">Copy caption</button></div>
+  <p class="small faint" style="margin-top:10px">No personal data. Reading content appears only if you explicitly choose it.</p>`);
+  await drawShare($('#shareCanvas'),type,shareState.H,shareState.payload);
+}
+function captionFor(){
+  const s=stats(),t=shareState.type;
+  const base='A trainer, not an oracle: three of your own words first, then the guide line. The first draw is the answer.\n\n';
+  const tags='#tarot #learntarot #tarotforyourself #tarotpractice #TheNatalCompass';
+  if(t==='rank')return base+'My rank: \u201C'+RANKS[DB.profile.rank].name+'\u201D. '+s.days+' practice days, '+s.total+' readings.\n\n'+tags;
+  if(t==='ach')return base+'Achievement: \u201C'+shareState.payload.ach.name+'\u201D — '+shareState.payload.ach.desc+'.\n\n'+tags;
+  if(t==='week')return base+'A week of practice: '+within(active(),7).length+' readings, streak '+s.streak+'. Calibration, not magic.\n\n'+tags;
+  return base+'My Cross: 4 cards, one sentence. The difference between \u201Cdon\u2019t\u201D and \u201Cdo\u201D is the whole skill.\n\n'+tags;
+}
+
+/* ============ export / import ============ */
+function exportJSON(){download(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}),'pocket-tarot-trainer-'+todayISO()+'.json');toast('JSON saved');}
+function exportCSV(){
+  const head=['id','date','mode','positions','cards','words','overlap','checklist','sentence','diff23','storm','lineOpened','delayedStatus','delayedFact','durationSec'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=DB.readings.map(r=>[r.id,r.date,r.mode,r.positions.join(' | '),r.cards.map(id=>BYID[id]?BYID[id].name:id).join(' | '),r.words.map(w=>w.join(' ')).join(' | '),r.overlap??'',r.checklist??'',r.sentence,r.diff23,r.storm?1:0,r.lineOpened?1:0,r.delayedCheck?r.delayedCheck.status:'',r.delayedCheck?r.delayedCheck.fact:'',r.durationSec].map(q).join(','));
+  download(new Blob(['\uFEFF'+head.join(',')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'}),'pocket-tarot-readings-'+todayISO()+'.csv');toast('CSV saved');
+}
+function doImport(file){
+  const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);
+    if(d.version!==1||!Array.isArray(d.readings)||!d.profile)throw 0;
+    openModal(`<h2>Import data</h2><p class="muted" style="margin:10px 0">The file has ${d.readings.length} readings, rank \u201C${RANKS[d.profile.rank||0].name}\u201D. Current data will be replaced. Continue?</p><div class="row"><button class="btn gold" id="impYes">Replace</button><button class="btn ghost" data-act="close-modal">Cancel</button></div>`);
+    $('#impYes').onclick=()=>{DB=d;DB.profile.settings=Object.assign({theme:'light',images:true,timer:false},DB.profile.settings);save();applyTheme();closeModal();renderAll();toast('Data restored');};
+  }catch(e){toast('Could not read that file');}};
+  rd.readAsText(file);
+}
+
+/* ============ onboarding ============ */
+let obStep=0;
+const OB=[
+ {ic:'✦',t:'This is a trainer, not an oracle',p:'Nothing is divined or predicted here. You train a skill: see the card, read it in its position, assemble meaning from several cards.'},
+ {ic:'☾',t:'Words first, then the line',p:'The card\u2019s name and the guide line stay hidden until you enter three of your own words. Overlap 0–3 is scored by you — it measures honesty, not \u201Ccorrectness.\u201D'},
+ {ic:'⚖',t:'Progress is calibration, not magic',p:'Ranks grow from consistency and depth, not from \u201Cguessed\u201D events. The first draw is the answer — no redraws. Calm is the only rule.'}];
+function renderOb(){
+  const m=$('#obModal');
+  if(obStep<3){const s=OB[obStep];
+    m.innerHTML=`<div class="obstep on"><div class="big">${s.ic}</div><h2>${s.t}</h2><p>${s.p}</p>
+    <div class="obdots">${[0,1,2,3].map(i=>`<i class="${i===obStep?'on':''}"></i>`).join('')}</div>
+    <button class="btn gold block" data-act="ob-next">${obStep<2?'Next':'Choose a goal'}</button></div>`;
+  }else{
+    m.innerHTML=`<div class="obstep on"><div class="big">✧</div><h2>Why are you here?</h2><p>Your goal shapes the daily task pool. You can change it later in Settings.</p>
+    <div class="obdots">${[0,1,2,3].map(i=>`<i class="${i===3?'on':''}"></i>`).join('')}</div>
+    <button class="goalbtn" data-act="ob-goal" data-g="self"><b>Read for myself</b><span>more calibration and returns to old readings</span></button>
+    <button class="goalbtn" data-act="ob-goal" data-g="intuition"><b>Build intuition</b><span>blind reads, scary cards, suit work</span></button>
+    <button class="goalbtn" data-act="ob-goal" data-g="journal"><b>Keep a journal</b><span>more spreads and coherent sentences</span></button></div>`;
+  }
+}
+function finishOb(goal){DB.goal=goal;DB.onboarded=true;save();$('#onboard').classList.remove('open');ensureToday();renderAll();toast('First practice: 1 card, 3 words. The coach walks you through it.');startFlow('one','t_one');}
+
+/* ============ render all / tabs / theme ============ */
+function renderAll(){renderTrain();renderJournal();renderProgress();
+  $('#setTheme').value=DB.profile.settings.theme;$('#setGoal').value=DB.goal;
+  $('#setImages').checked=DB.profile.settings.images;$('#setTimer').checked=DB.profile.settings.timer;
+  $('#streakChip').textContent='⌛ '+DB.profile.streak+' d';}
+function switchTab(name){$$('.tabbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  $$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+name));
+  if(name==='journal')renderJournal();if(name==='progress')renderProgress();if(name==='train')renderTrain();}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tabbtn');if(b)switchTab(b.dataset.tab);});
+function applyTheme(){const t=DB.profile.settings.theme;const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';$('#themeBtn').textContent=dark?'☀':'☾';
+  document.querySelector('meta[name=theme-color]').content=dark?'#080b20':'#f6efdf';}
+$('#themeBtn').onclick=()=>{DB.profile.settings.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';save();applyTheme();};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(DB.profile.settings.theme==='auto')applyTheme();});
+
+/* ============ global events ============ */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act;
+  if(act==='ob-next'){obStep++;renderOb();}
+  else if(act==='ob-goal'){finishOb(b.dataset.g);}
+  else if(act==='close-modal'){closeModal();}
+  else if(act==='start-task'){const id=b.dataset.id;if(id==='t_return'){const el=delayedEligible();if(el.length)openDelay(el[0].id);else toast('No readings older than 14 days');return;}startFlow(TASKS[id].mode,id);}
+  else if(act==='start-mode'){startFlow(b.dataset.mode,null);}
+  else if(act==='cancel-flow'){F=null;lastR=null;clearInterval(timerInt);renderFlow();renderTrain();}
+  else if(act==='again'){startFlow(b.dataset.mode,null);}
+  else if(act==='goto-tasks'){lastR=null;$('#flow').innerHTML='';$('#todayTasks').scrollIntoView({behavior:'smooth'});}
+  else if(act==='goto-progress'){switchTab('progress');window.scrollTo({top:0,behavior:'smooth'});}
+  else if(act==='pick-suit'){const k=b.dataset.k;$('#gallery').innerHTML=CARDS.filter(c=>c.arc===k).map(c=>`<button class="gcard" data-act="pick-card" data-id="${c.id}"><div class="gv" data-vis="${c.id}"></div></button>`).join('');paintMinis($('#gallery'));}
+  else if(act==='pick-card'){F.cards=[b.dataset.id];F.words=[['','','']];F.opened=[false];F.drawn=true;F.step='card';renderFlow();}
+  else if(act==='preset'){F.preset=+b.dataset.i;F.positions=PRESETS[F.mode][F.preset].slice();renderFlow();}
+  else if(act==='begin-draw'){
+    F.positions=$$('#flow [data-pos]').map(i=>i.value.trim()||('Position '+(+i.dataset.pos+1)));
+    if(F.mode==='free'){F.count=+$('#freeCount').value;F.positions=F.positions.slice(0,F.count);while(F.positions.length<F.count)F.positions.push('Card '+(F.positions.length+1));}
+    F.question=$('#fQuestion').value;F.cards=[];F.words=[];F.opened=[];
+    for(let i=0;i<F.count;i++){F.cards.push(drawCard(F.cards));F.words.push(['','','']);F.opened.push(false);}
+    F.idx=0;F.drawn=true;F.step='card';renderFlow();}
+  else if(act==='reveal'){if(!wordsOK(F.idx))return;F.opened[F.idx]=true;
+    const c=BYID[F.cards[F.idx]];
+    $('#cardCap').innerHTML=`<div class="nm">${esc(c.name)}</div>`;
+    $('#cardFront').setAttribute('aria-label',esc(c.name));
+    const wrap=$('#deckwrap');
+    if(wrap){wrap.classList.remove('blind');wrap.style.height='auto';}
+    renderFlow();}
+  else if(act==='overlap'){F.overlap=+b.dataset.n;$$('#flow .ovbtn').forEach(x=>x.classList.toggle('sel',+x.dataset.n===F.overlap));refreshSaveBtn();}
+  else if(act==='next-card'){if(F.idx<F.count-1){F.idx++;F.drawn=true;renderFlow();}else{F.step='phrase';renderFlow();}}
+  else if(act==='save-reading'){saveReading();}
+  else if(act==='soft-timer'){const t0=Date.now();const el=$('#friendTimer');const iv=setInterval(()=>{if(!document.body.contains(el)){clearInterval(iv);return;}const s=Math.floor((Date.now()-t0)/1000);el.textContent=s+' s';el.classList.toggle('hit',s>=60);if(s>=90)clearInterval(iv);},500);}
+  else if(act==='delay-check'){openDelay(b.dataset.id);}
+  else if(act==='dc-status'){window._dcStatus=b.dataset.s;$$('#dcStatus .btn').forEach(x=>x.classList.toggle('gold',x===b));$('#dcSave').disabled=false;}
+  else if(act==='dc-save'){saveDelay(b.dataset.id);}
+  else if(act==='export-json'){exportJSON();}
+  else if(act==='export-csv'){exportCSV();}
+  else if(act==='import-json'){$('#importFile').click();}
+  else if(act==='reset'){openModal(`<h2>Reset everything?</h2><p class="muted" style="margin:10px 0">All readings, ranks and achievements will be deleted from this browser. You can export JSON first.</p><div class="row"><button class="btn red" id="resetYes">Reset everything</button><button class="btn ghost" data-act="close-modal">Cancel</button></div>`);
+    $('#resetYes').onclick=()=>{localStorage.removeItem(KEY);DB=freshDB();save();closeModal();applyTheme();obStep=0;renderOb();$('#onboard').classList.add('open');renderAll();toast('Reset complete');};}
+  else if(act==='share-rank'){openShare('rank');}
+  else if(act==='share-week'){openShare('week');}
+  else if(act==='share-ach'){openShare('ach');}
+  else if(act==='share-cross'){openShare('cross');}
+  else if(act==='sh-download'){const c=$('#shareCanvas');c.toBlob(bl=>{if(!bl){toast('Canvas blocked by browser security (file://). Serve over http or use Post size.');return;}download(bl,'pocket-tarot-'+shareState.type+'-'+c.width+'x'+c.height+'.png');toast('PNG saved');},'image/png');}
+  else if(act==='sh-story'){shareState.H=1920;await drawShare($('#shareCanvas'),shareState.type,1920,shareState.payload);}
+  else if(act==='sh-post'){shareState.H=1350;await drawShare($('#shareCanvas'),shareState.type,1350,shareState.payload);}
+  else if(act==='sh-caption'){const ok=await copyText(captionFor());toast(ok?'Caption copied':'Clipboard unavailable');}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.word!=null&&F){F.words[F.idx][+t.dataset.word]=t.value;refreshSaveBtn();}
+  else if(t.id==='fSentence'&&F){F.sentence=t.value;sentTipUpdate();refreshSaveBtn();renderStepperLive();}
+  else if(t.id==='fDiff'&&F){F.diff23=t.value;}
+  else if(t.id==='fFear'&&F){F.fearNote=t.value;refreshSaveBtn();}
+  else if(t.dataset.jf!=null){jF[t.dataset.jf]=t.value;renderJournal();}
+});
+function renderStepperLive(){
+  const el=$('#flow .stepper');if(!el||!F)return;
+  const tmp=document.createElement('div');tmp.innerHTML=stepperHTML();
+  el.replaceWith(tmp.firstChild);
+  const cl=$('#clCount');if(cl)cl.textContent=F.flags.filter(Boolean).length+'/4';
+}
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='fStorm'&&F){F.storm=t.checked;t.closest('.check').classList.toggle('on',t.checked);}
+  else if(t.id==='fExplained'&&F){F.explained=t.checked;t.closest('.check').classList.toggle('on',t.checked);refreshSaveBtn();}
+  else if(t.dataset.flag!=null&&F){F.flags[+t.dataset.flag]=t.checked;t.closest('.check').classList.toggle('on',t.checked);renderStepperLive();refreshSaveBtn();}
+  else if(t.id==='freeCount'&&F){F.count=+t.value;F.positions=Array.from({length:F.count},(_,i)=>F.positions[i]||('Card '+(i+1)));renderFlow();}
+  else if(t.id==='setTheme'){DB.profile.settings.theme=t.value;save();applyTheme();}
+  else if(t.id==='setGoal'){DB.goal=t.value;save();toast('Goal updated — tasks adjust tomorrow');}
+  else if(t.id==='setImages'){DB.profile.settings.images=t.checked;save();Object.keys(imgFail).forEach(k=>delete imgFail[k]);Object.keys(imgCache).forEach(k=>delete imgCache[k]);learned=null;renderAll();if(F)renderFlow();}
+  else if(t.id==='setTimer'){DB.profile.settings.timer=t.checked;save();}
+  else if(t.id==='importFile'&&t.files[0]){doImport(t.files[0]);t.value='';}
+  else if(t.id==='shPick'&&shareState){if(shareState.type==='ach')shareState.payload.ach=ACH.find(a=>a.id===t.value);
+    if(shareState.type==='cross')shareState.payload.reading=DB.readings.find(r=>r.id===t.value);
+    drawShare($('#shareCanvas'),shareState.type,shareState.H,shareState.payload);}
+  else if(t.id==='shSentence'&&shareState){shareState.payload.showSentence=t.checked;drawShare($('#shareCanvas'),shareState.type,shareState.H,shareState.payload);}
+});
+
+/* ============ init ============ */
+recomputeStreak();evalRank();evalAch();save();applyTheme();
+if(!DB.onboarded){renderOb();$('#onboard').classList.add('open');}
+renderAll();
+</script>
+</body>
+</html>
